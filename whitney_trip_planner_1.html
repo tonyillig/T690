@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mount Whitney Scout Expedition 2027</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --forest: #2d4a22;
+    --forest-mid: #3d6130;
+    --forest-light: #5a7d45;
+    --stone: #6b6b5e;
+    --stone-light: #9c9b8e;
+    --stone-pale: #e8e6de;
+    --earth: #8b6914;
+    --earth-light: #c49a2a;
+    --summit: #4a7ba7;
+    --summit-light: #6fa3cc;
+    --bg-dark: #1a1f14;
+    --bg-mid: #232b1a;
+    --bg-card: #2a3320;
+    --bg-card-light: #313d26;
+    --text-primary: #e8e6de;
+    --text-secondary: #b0ae9f;
+    --text-muted: #7a7870;
+    --border: rgba(255,255,255,0.1);
+    --accent-gold: #c49a2a;
+    --accent-red: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(180deg, #0e1409 0%, var(--bg-mid) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 24px 20px;
+  }
+  .header-top {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 6px;
+  }
+  .bsa-badge {
+    width: 44px; height: 44px;
+    background: var(--forest-mid);
+    border: 2px solid var(--accent-gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 22px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: 0.5px;
+  }
+  .header-sub {
+    font-size: 13px; color: var(--text-secondary); margin-top: 2px;
+  }
+  .header-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px; margin-top: 16px;
+  }
+  .stat-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .stat-pill .label {
+    font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 3px;
+  }
+  .stat-pill .value {
+    font-size: 18px; font-weight: 700; color: var(--accent-gold);
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex; gap: 2px;
+    background: var(--bg-mid);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+  }
+  .nav-tab {
+    padding: 12px 18px;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+    background: none; border-left: none; border-right: none; border-top: none;
+  }
+  .nav-tab:hover { color: var(--text-primary); }
+  .nav-tab.active {
+    color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+  }
+
+  /* MAIN CONTENT */
+  .content { padding: 20px; max-width: 960px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* OVERVIEW TABLE */
+  .section-title {
+    font-size: 13px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .day-table { width: 100%; border-collapse: collapse; }
+  .day-table th {
+    text-align: left; padding: 10px 12px;
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-table td {
+    padding: 12px 12px;
+    font-size: 13px; color: var(--text-secondary);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle;
+  }
+  .day-table tr.clickable { cursor: pointer; transition: background 0.1s; }
+  .day-table tr.clickable:hover td { background: var(--bg-card-light); }
+  .day-table tr.clickable:hover td:first-child { border-radius: 6px 0 0 6px; }
+  .day-row-label {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .day-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg-card-light);
+    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--text-primary);
+    flex-shrink: 0;
+  }
+  .day-num.summit { background: var(--summit); border-color: var(--summit-light); }
+  .day-num.travel { background: var(--stone); border-color: var(--stone-light); }
+  .miles-badge {
+    display: inline-block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 12px; font-weight: 600; color: var(--text-primary);
+  }
+  .elev-gain { color: #7db87d; font-weight: 600; }
+  .elev-loss { color: #e07a5f; font-weight: 600; }
+  .camp-name { font-size: 12px; color: var(--accent-gold); }
+  .camp-elev { font-size: 11px; color: var(--text-muted); }
+  .expand-icon { float: right; color: var(--text-muted); font-size: 14px; transition: transform 0.2s; }
+  .no-data { color: var(--text-muted); font-style: italic; }
+  .hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+
+  /* DAY DETAIL DRAWER */
+  .day-drawer {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .day-drawer.open { display: block; }
+  .drawer-header {
+    background: var(--bg-card-light);
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .drawer-day-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--forest-mid);
+    border: 2px solid var(--forest-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: var(--text-primary);
+    flex-shrink: 0;
+  }
+  .drawer-day-num.summit { background: var(--summit); border-color: var(--summit-light); }
+  .drawer-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+  .drawer-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .drawer-body { padding: 18px; }
+  .drawer-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 18px;
+  }
+  @media (max-width: 600px) { .drawer-grid { grid-template-columns: 1fr; } }
+  .drawer-section-label {
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .description-text {
+    font-size: 14px; color: var(--text-secondary); line-height: 1.65;
+    margin-bottom: 18px;
+  }
+  .stats-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .stat-chip {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .stat-chip .sc-label { font-size: 11px; color: var(--text-muted); }
+  .stat-chip .sc-value { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .waypoints-list { list-style: none; }
+  .waypoints-list li {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .waypoints-list li:last-child { border-bottom: none; }
+  .wp-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--forest-light); flex-shrink: 0;
+  }
+  .wp-dot.high { background: var(--summit-light); }
+  .wp-dot.summit { background: var(--accent-gold); }
+  .wp-elev { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+  .tips-list { list-style: none; }
+  .tips-list li {
+    display: flex; gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+  }
+  .tips-list li:last-child { border-bottom: none; }
+  .tip-icon { color: var(--accent-gold); flex-shrink: 0; margin-top: 1px; }
+  .camp-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-gold);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .camp-card-name { font-size: 15px; font-weight: 700; color: var(--accent-gold); margin-bottom: 3px; }
+  .camp-card-elev { font-size: 13px; color: var(--text-secondary); }
+  .chart-wrapper { position: relative; width: 100%; height: 160px; margin-bottom: 18px; }
+  .mini-map-wrapper {
+    width: 100%; height: 220px;
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* FULL MAP TAB */
+  #full-map {
+    width: 100%; height: 520px;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .waypoint-legend {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-top: 14px;
+  }
+  .wp-leg-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-secondary);
+  }
+  .wp-leg-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  /* PACKING TAB */
+  .gear-section { margin-bottom: 24px; }
+  .gear-category {
+    font-size: 14px; font-weight: 700; color: var(--text-primary);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .gear-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px;
+  }
+  .gear-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .gear-item:hover { border-color: var(--forest-light); }
+  .gear-item.checked { border-color: var(--forest-light); background: rgba(90,125,69,0.15); }
+  .gear-cb {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.1s;
+    background: var(--bg-dark);
+  }
+  .gear-item.checked .gear-cb {
+    background: var(--forest-light); border-color: var(--forest-light);
+  }
+  .gear-text { font-size: 13px; color: var(--text-secondary); }
+  .gear-item.checked .gear-text { color: var(--text-primary); }
+  .gear-progress {
+    height: 4px; background: var(--bg-card);
+    border-radius: 2px; margin-bottom: 20px;
+  }
+  .gear-progress-bar {
+    height: 4px; background: var(--forest-light);
+    border-radius: 2px; transition: width 0.3s;
+  }
+  .progress-label {
+    font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+  }
+
+  /* PERMITS TAB */
+  .permit-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .permit-card h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+  .permit-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px; }
+  .permit-card a { color: var(--summit-light); }
+  .alert-box {
+    background: rgba(192, 57, 43, 0.15);
+    border: 1px solid rgba(192, 57, 43, 0.4);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    font-size: 13px; color: #e07a5f; line-height: 1.6;
+    display: flex; gap: 10px;
+  }
+  .info-box {
+    background: rgba(74, 123, 167, 0.15);
+    border: 1px solid rgba(74, 123, 167, 0.4);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    font-size: 13px; color: var(--summit-light); line-height: 1.6;
+    display: flex; gap: 10px;
+  }
+
+  .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; }
+  .table-wrapper .day-table th, .table-wrapper .day-table td { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="bsa-badge">⛰️</div>
+    <div>
+      <h1>Mount Whitney Scout Expedition</h1>
+      <div class="header-sub">Onion Valley → Kearsarge Pass → Forrester Pass → Guitar Lake → Whitney Summit → Whitney Portal &nbsp;·&nbsp; October 2027</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill"><div class="label">Total Trail Miles</div><div class="value">~54 mi</div></div>
+    <div class="stat-pill"><div class="label">Hiking Days</div><div class="value">6 days</div></div>
+    <div class="stat-pill"><div class="label">Total Elevation Gain</div><div class="value">~10,700 ft</div></div>
+    <div class="stat-pill"><div class="label">Total Elevation Loss</div><div class="value">~7,100 ft</div></div>
+    <div class="stat-pill"><div class="label">Summit Elevation</div><div class="value">14,505 ft</div></div>
+    <div class="stat-pill"><div class="label">Trip Duration</div><div class="value">9 days</div></div>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('itinerary')"><i class="ti ti-calendar-event" aria-hidden="true"></i> Itinerary</button>
+  <button class="nav-tab" onclick="switchTab('map')"><i class="ti ti-map-2" aria-hidden="true"></i> Full Map</button>
+  <button class="nav-tab" onclick="switchTab('gear')"><i class="ti ti-backpack" aria-hidden="true"></i> Gear List</button>
+  <button class="nav-tab" onclick="switchTab('permits')"><i class="ti ti-id" aria-hidden="true"></i> Permits & Info</button>
+</div>
+
+<!-- ===================== ITINERARY PANEL ===================== -->
+<div id="panel-itinerary" class="panel active">
+<div class="content">
+  <div class="section-title"><i class="ti ti-route" aria-hidden="true"></i> Day-by-Day Overview</div>
+  <div class="hint" style="margin-bottom:14px;"><i class="ti ti-hand-click" aria-hidden="true"></i> Click any hiking day row to expand full details, elevation profile, and map.</div>
+  <div class="table-wrapper">
+  <table class="day-table">
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Description</th>
+        <th>Miles</th>
+        <th>Gain</th>
+        <th>Loss</th>
+        <th>Camp / Sleep</th>
+      </tr>
+    </thead>
+    <tbody id="itinerary-tbody"></tbody>
+  </table>
+  </div>
+  <div id="drawers-container"></div>
+</div>
+</div>
+
+<!-- ===================== MAP PANEL ===================== -->
+<div id="panel-map" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-map-pin" aria-hidden="true"></i> Full Route Map</div>
+  <div id="full-map"></div>
+  <div class="waypoint-legend">
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#5a7d45;border:2px solid #7db87d;"></div> Trailhead / Exit</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#4a7ba7;border:2px solid #6fa3cc;"></div> Pass / Waypoint</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#c49a2a;border:2px solid #e0b840;"></div> Summit</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#8b3a3a;border:2px solid #c05050;"></div> Camp</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="width:14px;height:4px;border-radius:2px;background:#5a7d45;"></div> Route</div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== GEAR PANEL ===================== -->
+<div id="panel-gear" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-backpack" aria-hidden="true"></i> Scout Gear Checklist</div>
+  <div class="progress-label" id="gear-progress-label">0 of 0 items packed</div>
+  <div class="gear-progress"><div class="gear-progress-bar" id="gear-progress-bar" style="width:0%"></div></div>
+  <div id="gear-list-container"></div>
+</div>
+</div>
+
+<!-- ===================== PERMITS PANEL ===================== -->
+<div id="panel-permits" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-id" aria-hidden="true"></i> Permits, Regulations & Key Info</div>
+  <div class="alert-box"><i class="ti ti-alert-triangle" style="flex-shrink:0;font-size:18px;margin-top:1px;" aria-hidden="true"></i><div><strong>Permit season opens in February for the following year.</strong> Whitney Zone permits are extremely competitive — set a calendar reminder for February 1, 2027 and be ready at 8:00 AM Pacific on recreation.gov.</div></div>
+  <div class="permit-card">
+    <h3>Whitney Zone Wilderness Permit</h3>
+    <p>Required for all overnight trips on the Mt. Whitney Trail and the zone surrounding it. Issued by Inyo National Forest via recreation.gov. Lottery opens in mid-February; first-come-first-served reservations open immediately after lottery results. Your entry point is Kearsarge Pass / Onion Valley — this permit covers the JMT approach.</p>
+    <p><a href="https://www.recreation.gov" target="_blank">recreation.gov</a> — search "Mount Whitney Wilderness Permit"</p>
+  </div>
+  <div class="permit-card">
+    <h3>Inyo National Forest Wilderness Permit</h3>
+    <p>Also required for the approach through Kearsarge Pass. Self-issue quota system at the Onion Valley trailhead kiosk for walk-ins, or reserve in advance. Scouts entering via Onion Valley need both the Inyo NF permit for Kearsarge and the Whitney Zone permit.</p>
+  </div>
+  <div class="permit-card">
+    <h3>Bear Canister — Mandatory</h3>
+    <p>Bear-resistant food canisters are required throughout the Whitney Zone and strongly recommended for the full route. Renting is available at Eastern Sierra Interagency Visitor Center in Lone Pine. Approved canisters only — check the Inyo NF list. Plan 1.5 lbs of food per person per day when calculating canister space.</p>
+  </div>
+  <div class="info-box"><i class="ti ti-info-circle" style="flex-shrink:0;font-size:18px;margin-top:1px;" aria-hidden="true"></i><div><strong>WAG Bags required above 10,400 ft on Mt. Whitney Trail.</strong> Waste Alleviation and Gelling bags must be packed out. Available free at the Lone Pine Interagency Visitor Center. Plan 1 per person per day on the Whitney Trail segment (Day 7–8).</div></div>
+  <div class="permit-card">
+    <h3>October Conditions — Critical Notes</h3>
+    <p>October is prime shoulder season in the Sierra. Expect cold nights (teens to low 30s°F at elevation), possible snow at Forrester Pass (13,153 ft) and the summit. Day temps are typically 40–55°F at lower camps, 20–35°F near the summit. Have a Plan B if a storm rolls in — bail routes exist at Kearsarge Pass back to Onion Valley.</p>
+    <p>Sunrise/sunset: approximately 7:00 AM / 6:00 PM in early October. Daylight hours are limited — plan early starts, especially on Day 7 (Summit Day).</p>
+  </div>
+  <div class="permit-card">
+    <h3>Group Size & LNT</h3>
+    <p>Wilderness permit groups are limited. Check current Inyo NF regulations — typically 15 persons per group. Leave No Trace principles strictly apply. Campfires are prohibited above 10,400 ft and in most Sierra wilderness areas. Use only a backpacking stove.</p>
+  </div>
+</div>
+</div>
+
+<script>
+const days = [
+  {
+    day: 1, label: "Day 1", date: "Friday", type: "travel",
+    title: "Fly In — Travel Day",
+    desc: "Travel day. Fly into Los Angeles (LAX), Ontario (ONT), or Fresno (FAT). Fresno is closest to the Eastern Sierra. Plan to overnight near your chosen airport or drive partway. Gear check, final resupply if needed. Rest up — the work starts tomorrow.",
+    miles: null, gain: null, loss: null,
+    camp: "Hotel near airport", campElev: null,
+    waypoints: [],
+    tips: [
+      "Fresno Yosemite Airport (FAT) cuts 3+ hours off the drive to Lone Pine.",
+      "Don't check bear canisters as luggage — pack them in your checked bag or ship ahead.",
+      "Double-check permit printouts and IDs tonight."
+    ],
+    elevProfile: null
+  },
+  {
+    day: 2, label: "Day 2", date: "Saturday", type: "drive",
+    title: "Errands & Drive to Onion Valley",
+    desc: "Drive from airport to Lone Pine, CA (~4–5 hrs from LAX, ~2.5 hrs from Fresno). Stop at the Eastern Sierra Interagency Visitor Center in Lone Pine for your permits, WAG bags, and last beta. Grocery run for any final fresh items. Drive 13 miles up Whitney Portal Road then turn onto Onion Valley Road to reach the campground at 9,100 ft. Campground has bear boxes — use them tonight.",
+    miles: null, gain: null, loss: null,
+    camp: "Onion Valley Campground", campElev: 9100,
+    waypoints: [
+      { name: "Lone Pine, CA", elev: 3727, type: "normal" },
+      { name: "Eastern Sierra Visitor Center", elev: 3730, type: "normal" },
+      { name: "Onion Valley Campground (arrive)", elev: 9100, type: "normal" }
+    ],
+    tips: [
+      "Gas up in Lone Pine — it's the last station before the trailhead.",
+      "Spend 1–2 hours acclimating at Onion Valley tonight before sleep.",
+      "Sleep at 9,100 ft tonight — this matters for tomorrow's 11,000+ ft camp."
+    ],
+    elevProfile: null
+  },
+  {
+    day: 3, label: "Day 3", date: "Sunday", type: "hike",
+    title: "Onion Valley → Kearsarge Pass → Kearsarge Basin",
+    desc: "The first real hiking day. From Onion Valley Trailhead, the trail climbs steadily through a series of switchbacks above treeline to Kearsarge Pass at 11,823 ft. Views open up across the Owens Valley on the east and the remote Kings Canyon wilderness to the west. Descend about 1,000 ft into the Kearsarge Basin and find camp near one of the high lakes around 11,000 ft. This is a moderate opener — the early elevation gain sets the tone for the week.",
+    miles: "8–9", gain: 2200, loss: 1000,
+    camp: "Kearsarge Basin (lakeside)", campElev: 11000,
+    waypoints: [
+      { name: "Onion Valley Trailhead", elev: 9190, type: "normal" },
+      { name: "Gilbert Lake", elev: 10420, type: "normal" },
+      { name: "Flower Lake", elev: 10547, type: "normal" },
+      { name: "Kearsarge Pass", elev: 11823, type: "high" },
+      { name: "Kearsarge Basin Camp", elev: 11000, type: "normal" }
+    ],
+    tips: [
+      "Earliest start recommended — you gain 2,600+ ft in the first few miles.",
+      "The top of Kearsarge Pass can be windy and cold even in October.",
+      "Water is abundant — treat all sources.",
+      "Bail route: if conditions look bad, return to Onion Valley via the pass."
+    ],
+    elevProfile: [9190, 10000, 10547, 11823, 11400, 11000]
+  },
+  {
+    day: 4, label: "Day 4", date: "Monday", type: "hike",
+    title: "Kearsarge Basin → Toward Forrester Pass",
+    desc: "Longer mileage day pushing south on the JMT/PCT toward Forrester Pass. The trail traverses high plateau terrain, crossing several drainages with stunning views of the Kings Canyon backcountry. This section is remote and exposed — limited bail options. Significant elevation gain as you approach the high zone near Forrester. Camp at or near 12,000 ft on the approach to the pass. Expect cold overnight temperatures.",
+    miles: "9–10", gain: 3500, loss: null,
+    camp: "High camp near Forrester Pass approach", campElev: 12000,
+    waypoints: [
+      { name: "Kearsarge Basin", elev: 11000, type: "normal" },
+      { name: "Vidette Meadow junction", elev: 10300, type: "normal" },
+      { name: "JMT / Bubbs Creek junction", elev: 10800, type: "normal" },
+      { name: "High camp (~12,000 ft)", elev: 12000, type: "high" }
+    ],
+    tips: [
+      "This is the highest mileage day — start early and keep a steady pace.",
+      "Last reliable water before the pass is at creek crossings below 12,000 ft — tank up.",
+      "Wind and cold increase dramatically above 11,500 ft.",
+      "Scouts should be watching for altitude symptoms — headache, nausea, fatigue."
+    ],
+    elevProfile: [11000, 10300, 10800, 11500, 12000]
+  },
+  {
+    day: 5, label: "Day 5", date: "Tuesday", type: "hike",
+    title: "Cross Forrester Pass → High Plateau",
+    desc: "The crux of the approach. Forrester Pass at 13,153 ft is the highest point on the JMT/PCT and requires careful footing — potentially icy in October. The north face can hold snow well into autumn. The ascent is steep and exposed, but the views from the top are extraordinary: the Whitney massif dominates the horizon to the south. A relatively short mileage day after the crossing, allowing time to fully descend, rest, and rehydrate before the big push to Guitar Lake.",
+    miles: "6–7", gain: 2000, loss: null,
+    camp: "High plateau south of Forrester", campElev: 12000,
+    waypoints: [
+      { name: "High camp", elev: 12000, type: "normal" },
+      { name: "Forrester Pass", elev: 13153, type: "high" },
+      { name: "South descent", elev: 12400, type: "normal" },
+      { name: "High plateau camp", elev: 12000, type: "normal" }
+    ],
+    tips: [
+      "Check weather carefully the night before — Forrester is dangerous in a storm.",
+      "Trekking poles strongly recommended for the rocky descent.",
+      "October: carry microspikes — the north face of Forrester can be icy.",
+      "Shorter mileage intentional — altitude acclimation is critical before summit day."
+    ],
+    elevProfile: [12000, 12800, 13153, 12400, 12000]
+  },
+  {
+    day: 6, label: "Day 6", date: "Wednesday", type: "hike",
+    title: "High Plateau → Guitar Lake",
+    desc: "A scenic approach day tracking south and west toward the Whitney massif. Guitar Lake (11,493 ft) sits in a dramatic cirque at the base of the Whitney plateau, named for its guitar-body shape visible from above. This is your final camp before the summit, and a well-earned one. The Whitney massif fills the entire skyline. Set up camp early, eat a solid dinner, and rest — summit day begins at 3–4 AM tomorrow.",
+    miles: "~8", gain: null, loss: null,
+    camp: "Guitar Lake", campElev: 11493,
+    waypoints: [
+      { name: "High plateau south of Forrester", elev: 12000, type: "normal" },
+      { name: "Wallace Creek junction", elev: 10400, type: "normal" },
+      { name: "Sandy meadow approach", elev: 11000, type: "normal" },
+      { name: "Guitar Lake", elev: 11493, type: "high" }
+    ],
+    tips: [
+      "Arrive at Guitar Lake by 2 PM — set up camp and restock water from the lake.",
+      "Eat a full dinner and stay hydrated; tomorrow is the biggest day.",
+      "Go to sleep early — 3:00–4:00 AM start is recommended for the summit.",
+      "Lay out all summit gear tonight: headlamps, layers, snacks, microspikes."
+    ],
+    elevProfile: [12000, 11200, 10400, 11000, 11493]
+  },
+  {
+    day: 7, label: "Day 7", date: "Thursday", type: "summit",
+    title: "SUMMIT DAY: Guitar Lake → Whitney Summit → Trail Camp",
+    desc: "The biggest day of the trip. Depart Guitar Lake at 3–4 AM by headlamp. Ascend the Guitar Lake use-trail to the Main Mt. Whitney Trail junction, then climb the 97 switchbacks to Trail Crest (13,777 ft) and continue 2 miles along the exposed ridge to the summit at 14,505 ft. The final approach is rocky and can be windy — dress in layers. Sign the summit register. Descend via the main Whitney Trail to Trail Camp at 12,000 ft where you'll sleep. The descent alone is 4,400 ft.",
+    miles: "~16", gain: 3000, loss: 2500,
+    camp: "Trail Camp", campElev: 12000,
+    waypoints: [
+      { name: "Guitar Lake", elev: 11493, type: "normal" },
+      { name: "Guitar Lake use-trail junction", elev: 12400, type: "normal" },
+      { name: "Trail Crest", elev: 13777, type: "high" },
+      { name: "Mount Whitney Summit", elev: 14505, type: "summit" },
+      { name: "Trail Crest (descent)", elev: 13777, type: "high" },
+      { name: "Consultation Lake", elev: 12248, type: "normal" },
+      { name: "Trail Camp", elev: 12000, type: "normal" }
+    ],
+    tips: [
+      "3:00–4:00 AM departure essential — be off the exposed summit ridge before afternoon storms.",
+      "October temps at the summit: 10–30°F. Bring every warm layer.",
+      "The 97 switchbacks are relentless — pole rhythm and steady breathing.",
+      "Watch Scouts for altitude symptoms above 13,000 ft. Descend immediately if severe.",
+      "Afternoon thunderstorms are possible even in October — summit by noon at the latest.",
+      "Sign the summit register — it's a tradition dating back to 1881."
+    ],
+    elevProfile: [11493, 12400, 13200, 13777, 14505, 13777, 13000, 12248, 12000]
+  },
+  {
+    day: 8, label: "Day 8", date: "Friday", type: "hike",
+    title: "Trail Camp → Whitney Portal → Drive to Hotel",
+    desc: "The final descent. From Trail Camp at 12,000 ft, drop 3,600 ft over 6 miles to Whitney Portal at 8,360 ft. The trail is well-maintained and passes through spectacular granite scenery and pine forest. The Portal has a small store and the famous Whitney Portal burger stand (seasonal — may be closed in October). Arrange a shuttle or have a vehicle waiting. Drive to Lone Pine for a meal, then to a hotel near the airport for tomorrow's flight.",
+    miles: "6", gain: 0, loss: 3600,
+    camp: "Hotel near airport", campElev: null,
+    waypoints: [
+      { name: "Trail Camp", elev: 12000, type: "normal" },
+      { name: "Lone Pine Lake", elev: 10050, type: "normal" },
+      { name: "Whitney Portal", elev: 8360, type: "normal" }
+    ],
+    tips: [
+      "Knees will be worked on this descent — trekking poles are essential.",
+      "The hike out is beautiful — don't rush despite the itch to be done.",
+      "Whitney Portal burger and beer if the stand is open: earned.",
+      "Plan a shuttle from Whitney Portal to Onion Valley for any vehicles left there.",
+      "Call the hotel ahead — confirm they can handle a group with big dirty packs."
+    ],
+    elevProfile: [12000, 10800, 10050, 9200, 8360]
+  },
+  {
+    day: 9, label: "Day 9", date: "Sunday", type: "travel",
+    title: "Fly Home",
+    desc: "Travel day. Drive to airport and fly home. Post-trip gear care: hang tents and sleeping bags to dry, clean cookware, send hydration bladders through the dishwasher. Document any gear failures for replacement before next trip.",
+    miles: null, gain: null, loss: null,
+    camp: "Home", campElev: null,
+    waypoints: [],
+    tips: [
+      "Give yourself a full day buffer before any important Monday commitments.",
+      "TSA note: trekking poles and fuel canisters have specific carry-on rules.",
+      "Send permit feedback to Inyo NF — it helps future groups."
+    ],
+    elevProfile: null
+  }
+];
+
+const gearData = [
+  { category: "Shelter & Sleep", icon: "ti-tent", items: ["Backpacking tent (3-season min)", "Sleeping bag (15°F rated)", "Sleeping pad (R-value 4+)", "Tent footprint/groundsheet"] },
+  { category: "Clothing — Layers", icon: "ti-shirt", items: ["Moisture-wicking base layer (x2)", "Midlayer fleece or down jacket", "Hardshell rain/wind jacket", "Insulated puffy jacket", "Hiking pants (x2)", "Rain pants", "Warm hat / balaclava", "Sun hat", "Gloves + liner gloves", "Wool or synthetic socks (x4)", "Camp shoes / sandals"] },
+  { category: "Footwear", icon: "ti-shovel", items: ["Backpacking boots (broken in)", "Microspikes (mandatory Oct)", "Gaiters (highly recommended)"] },
+  { category: "Navigation & Safety", icon: "ti-compass", items: ["Topographic map (waterproofed)", "Compass", "Personal locator beacon (PLB)", "Headlamp + backup batteries", "Whistle", "First aid kit", "SAM splint + ace bandage", "Blister kit (moleskin, tape)", "Emergency bivy / space blanket"] },
+  { category: "Water & Food", icon: "ti-droplet", items: ["Water filter (Sawyer Squeeze or BeFree)", "1L soft flasks (x2)", "2L Platypus or Nalgene", "Bear canister (required)", "Camp stove + fuel (2 canisters)", "Lighter + backup matches", "Spork / utensils", "Insulated mug/bowl", "4–5 days of food per person"] },
+  { category: "Leave No Trace", icon: "ti-trash", items: ["WAG bags (2+ per person for Whitney Trail)", "Waste trowel", "Pack-it-out trash bags", "Biodegradable soap", "Hand sanitizer"] },
+  { category: "Permits & Documents", icon: "ti-id", items: ["Whitney Zone Wilderness Permit (printed)", "Inyo NF Kearsarge Permit (printed)", "Government-issued photo ID", "Emergency contact info (laminated)", "Trip plan left with home contact"] },
+  { category: "Pack & Carry", icon: "ti-backpack", items: ["Backpack (50–65L)", "Pack rain cover", "Trekking poles", "Stuff sacks / dry bags", "Compression stuff sack for sleeping bag", "Repair kit (duct tape, seam sealer, pole sleeve)"] }
+];
+
+let gearChecked = {};
+let openDrawer = null;
+
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (tab === 'map') initFullMap();
+}
+
+function buildItinerary() {
+  const tbody = document.getElementById('itinerary-tbody');
+  const drawers = document.getElementById('drawers-container');
+  days.forEach((d, idx) => {
+    const isHike = ['hike','summit'].includes(d.type);
+    const tr = document.createElement('tr');
+    if (isHike) tr.classList.add('clickable');
+    tr.innerHTML = `
+      <td><div class="day-row-label">
+        <span class="day-num ${d.type === 'summit' ? 'summit' : (d.type === 'travel' || d.type === 'drive') ? 'travel' : ''}">${d.day}</span>
+        <span style="font-size:12px;color:var(--text-muted);">${d.date}</span>
+      </div></td>
+      <td style="color:var(--text-primary);font-weight:600;">
+        ${d.title}
+        ${isHike ? '<i class="ti ti-chevron-right expand-icon" id="icon-'+idx+'" aria-hidden="true"></i>' : ''}
+      </td>
+      <td>${d.miles ? '<span class="miles-badge">'+d.miles+' mi</span>' : '<span class="no-data">—</span>'}</td>
+      <td>${d.gain ? '<span class="elev-gain">+'+d.gain.toLocaleString()+' ft</span>' : '<span class="no-data">—</span>'}</td>
+      <td>${d.loss ? '<span class="elev-loss">-'+d.loss.toLocaleString()+' ft</span>' : '<span class="no-data">—</span>'}</td>
+      <td><div class="camp-name">${d.camp}</div>${d.campElev ? '<div class="camp-elev">'+d.campElev.toLocaleString()+' ft</div>' : ''}</td>
+    `;
+    if (isHike) tr.addEventListener('click', () => toggleDrawer(idx));
+    tbody.appendChild(tr);
+
+    // Build drawer
+    const drawer = document.createElement('div');
+    drawer.id = 'drawer-' + idx;
+    drawer.className = 'day-drawer';
+    drawer.innerHTML = buildDrawerHTML(d, idx);
+    drawers.appendChild(drawer);
+  });
+}
+
+function buildDrawerHTML(d, idx) {
+  const wpHtml = d.waypoints.map(wp => `
+    <li>
+      <span class="wp-dot ${wp.type}"></span>
+      <span>${wp.name}</span>
+      <span class="wp-elev">${wp.elev ? wp.elev.toLocaleString() + ' ft' : ''}</span>
+    </li>`).join('');
+
+  const tipsHtml = d.tips.map(t => `<li><i class="ti ti-chevron-right tip-icon" aria-hidden="true"></i>${t}</li>`).join('');
+
+  return `
+    <div class="drawer-header">
+      <div class="drawer-day-num ${d.type === 'summit' ? 'summit' : ''}">${d.day}</div>
+      <div>
+        <div class="drawer-title">${d.title}</div>
+        <div class="drawer-subtitle">${d.date}${d.miles ? ' &nbsp;·&nbsp; ' + d.miles + ' mi' : ''}${d.gain ? ' &nbsp;·&nbsp; +' + d.gain.toLocaleString() + ' ft gain' : ''}</div>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <p class="description-text">${d.desc}</p>
+
+      ${d.gain || d.loss || d.miles ? `
+      <div class="stats-row">
+        ${d.miles ? `<div class="stat-chip"><i class="ti ti-route" style="color:var(--forest-light);font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Miles</div><div class="sc-value">${d.miles} mi</div></div></div>` : ''}
+        ${d.gain ? `<div class="stat-chip"><i class="ti ti-trending-up" style="color:#7db87d;font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Gain</div><div class="sc-value">+${d.gain.toLocaleString()} ft</div></div></div>` : ''}
+        ${d.loss ? `<div class="stat-chip"><i class="ti ti-trending-down" style="color:#e07a5f;font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Loss</div><div class="sc-value">-${d.loss.toLocaleString()} ft</div></div></div>` : ''}
+        ${d.campElev ? `<div class="stat-chip"><i class="ti ti-tent" style="color:var(--accent-gold);font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Camp elev.</div><div class="sc-value">${d.campElev.toLocaleString()} ft</div></div></div>` : ''}
+      </div>` : ''}
+
+      <div class="drawer-grid">
+        <div>
+          <div class="drawer-section-label">Key Waypoints</div>
+          <ul class="waypoints-list">${wpHtml || '<li style="color:var(--text-muted);">No waypoints for this day</li>'}</ul>
+        </div>
+        <div>
+          <div class="drawer-section-label">Tips & Notes</div>
+          <ul class="tips-list">${tipsHtml}</ul>
+        </div>
+      </div>
+
+      ${d.elevProfile ? `
+      <div class="drawer-section-label">Elevation Profile</div>
+      <div class="chart-wrapper">
+        <canvas id="chart-${idx}" role="img" aria-label="Elevation profile for Day ${d.day}: ${d.title}">Elevation profile for ${d.title}.</canvas>
+      </div>` : ''}
+
+      <div class="drawer-section-label">Camp Tonight</div>
+      <div class="camp-card">
+        <div class="camp-card-name"><i class="ti ti-tent" aria-hidden="true"></i> ${d.camp}</div>
+        ${d.campElev ? `<div class="camp-card-elev">${d.campElev.toLocaleString()} ft elevation</div>` : ''}
+      </div>
+
+      <div class="drawer-section-label">Day ${d.day} Map</div>
+      <div class="mini-map-wrapper" id="mini-map-${idx}"></div>
+    </div>`;
+}
+
+function toggleDrawer(idx) {
+  const drawer = document.getElementById('drawer-' + idx);
+  const icon = document.getElementById('icon-' + idx);
+  const isOpen = drawer.classList.contains('open');
+
+  if (openDrawer !== null && openDrawer !== idx) {
+    const prev = document.getElementById('drawer-' + openDrawer);
+    const prevIcon = document.getElementById('icon-' + openDrawer);
+    prev.classList.remove('open');
+    if (prevIcon) prevIcon.style.transform = '';
+  }
+
+  if (isOpen) {
+    drawer.classList.remove('open');
+    if (icon) icon.style.transform = '';
+    openDrawer = null;
+  } else {
+    drawer.classList.add('open');
+    if (icon) icon.style.transform = 'rotate(90deg)';
+    openDrawer = idx;
+    setTimeout(() => {
+      initElevChart(idx);
+      initMiniMap(idx);
+    }, 100);
+  }
+}
+
+const dayColors = {
+  3: '#5a7d45', 4: '#4a7ba7', 5: '#8b6914',
+  6: '#3d6130', 7: '#c49a2a', 8: '#6b6b5e'
+};
+
+function initElevChart(idx) {
+  const d = days[idx];
+  if (!d.elevProfile) return;
+  const canvasId = 'chart-' + idx;
+  if (Chart.getChart(canvasId)) return;
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const labels = d.elevProfile.map((_, i) => i === 0 ? 'Start' : i === d.elevProfile.length-1 ? 'End' : `pt ${i}`);
+  new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: d.elevProfile,
+        borderColor: dayColors[d.day] || '#5a7d45',
+        backgroundColor: (dayColors[d.day] || '#5a7d45') + '33',
+        fill: true, tension: 0.3, pointRadius: 4,
+        pointBackgroundColor: dayColors[d.day] || '#5a7d45',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ctx.raw.toLocaleString() + ' ft' }
+      }},
+      scales: {
+        y: {
+          ticks: { color: '#9c9b8e', callback: v => v.toLocaleString() + ' ft', font: { size: 11 } },
+          grid: { color: 'rgba(255,255,255,0.06)' }
+        },
+        x: { ticks: { color: '#9c9b8e', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+const routeCoords = [
+  [36.7789, -118.3456],  // Onion Valley Trailhead 9190
+  [36.7800, -118.3750],  // Gilbert Lake area
+  [36.7823, -118.3820],  // Kearsarge Pass 11823
+  [36.7750, -118.4100],  // Kearsarge Basin 11000
+  [36.7400, -118.4400],  // Vidette Meadow
+  [36.7100, -118.4700],  // Bubbs Creek / JMT junction
+  [36.6900, -118.4900],  // High camp approach 12000
+  [36.6697, -118.4978],  // Forrester Pass 13153
+  [36.6500, -118.5200],  // South of Forrester 12000
+  [36.6200, -118.5500],  // Wallace Creek area
+  [36.5900, -118.5700],  // Guitar Lake 11493
+  [36.5800, -118.5900],  // Guitar Lake use-trail junction 12400
+  [36.5900, -118.6200],  // Trail Crest 13777
+  [36.5782, -118.2922],  // Mt Whitney Summit 14505 — approximate
+  [36.5782, -118.2922],  // Trail Crest descent
+  [36.5800, -118.2800],  // Consultation Lake 12248
+  [36.5862, -118.2650],  // Trail Camp 12000
+  [36.5899, -118.2500],  // Lone Pine Lake 10050
+  [36.5880, -118.2380]   // Whitney Portal 8360
+];
+
+// Simplified per-day coord ranges
+const dayRouteSegments = {
+  3: [[36.7789,-118.3456],[36.7800,-118.3750],[36.7823,-118.3820],[36.7750,-118.4100]],
+  4: [[36.7750,-118.4100],[36.7400,-118.4400],[36.7100,-118.4700],[36.6900,-118.4900]],
+  5: [[36.6900,-118.4900],[36.6697,-118.4978],[36.6500,-118.5200]],
+  6: [[36.6500,-118.5200],[36.6200,-118.5500],[36.5900,-118.5700]],
+  7: [[36.5900,-118.5700],[36.5800,-118.5900],[36.5900,-118.6200],[36.5782,-118.2922],[36.5800,-118.2800],[36.5862,-118.2650]],
+  8: [[36.5862,-118.2650],[36.5800,-118.2800],[36.5899,-118.2500],[36.5880,-118.2380]]
+};
+
+const waypoints = [
+  { name: "Onion Valley TH", coords: [36.7789,-118.3456], elev: 9190, type: "trailhead" },
+  { name: "Kearsarge Pass", coords: [36.7823,-118.3820], elev: 11823, type: "pass" },
+  { name: "Forrester Pass", coords: [36.6697,-118.4978], elev: 13153, type: "pass" },
+  { name: "Guitar Lake", coords: [36.5900,-118.5700], elev: 11493, type: "camp" },
+  { name: "Mt. Whitney Summit", coords: [36.5782,-118.2922], elev: 14505, type: "summit" },
+  { name: "Trail Camp", coords: [36.5862,-118.2650], elev: 12000, type: "camp" },
+  { name: "Whitney Portal", coords: [36.5880,-118.2380], elev: 8360, type: "trailhead" }
+];
+
+let fullMapInit = false;
+let miniMapInits = {};
+
+function initFullMap() {
+  if (fullMapInit) return;
+  fullMapInit = true;
+  const map = L.map('full-map', { zoomControl: true }).setView([36.68, -118.42], 10);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenTopoMap contributors',
+    maxZoom: 15
+  }).addTo(map);
+
+  // Full route polyline
+  const fullRoute = [];
+  Object.values(dayRouteSegments).forEach(seg => seg.forEach(c => fullRoute.push(c)));
+  L.polyline(fullRoute, { color: '#5a7d45', weight: 3, opacity: 0.85 }).addTo(map);
+
+  waypoints.forEach(wp => {
+    const color = wp.type === 'summit' ? '#c49a2a' : wp.type === 'pass' ? '#4a7ba7' : wp.type === 'camp' ? '#8b3a3a' : '#5a7d45';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="width:12px;height:12px;border-radius:50%;background:${color};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.5);"></div>`,
+      iconSize: [12,12], iconAnchor: [6,6]
+    });
+    L.marker(wp.coords, { icon }).addTo(map)
+      .bindPopup(`<strong>${wp.name}</strong><br>${wp.elev.toLocaleString()} ft`);
+  });
+}
+
+function initMiniMap(idx) {
+  const d = days[idx];
+  const dayNum = d.day;
+  const seg = dayRouteSegments[dayNum];
+  if (!seg) return;
+  if (miniMapInits[idx]) return;
+  miniMapInits[idx] = true;
+
+  const mapEl = document.getElementById('mini-map-' + idx);
+  if (!mapEl) return;
+  const center = seg[Math.floor(seg.length/2)];
+  const map = L.map(mapEl, { zoomControl: false, dragging: false, scrollWheelZoom: false }).setView(center, 11);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenTopoMap', maxZoom: 15
+  }).addTo(map);
+  L.polyline(seg, { color: dayColors[dayNum] || '#5a7d45', weight: 4 }).addTo(map);
+
+  // Endpoints
+  const makePin = (coord, lbl) => {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="background:${dayColors[dayNum]||'#5a7d45'};color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.4);">${lbl}</div>`,
+      iconAnchor: [0,8]
+    });
+    L.marker(coord, { icon }).addTo(map);
+  };
+  makePin(seg[0], 'Start');
+  makePin(seg[seg.length-1], 'End');
+}
+
+function buildGearList() {
+  const container = document.getElementById('gear-list-container');
+  let totalItems = 0;
+  gearData.forEach((cat, ci) => {
+    totalItems += cat.items.length;
+    const sec = document.createElement('div');
+    sec.className = 'gear-section';
+    sec.innerHTML = `<div class="gear-category"><i class="ti ${cat.icon}" aria-hidden="true"></i> ${cat.category}</div>
+      <div class="gear-grid" id="gear-cat-${ci}"></div>`;
+    container.appendChild(sec);
+    const grid = sec.querySelector('.gear-grid');
+    cat.items.forEach((item, ii) => {
+      const key = `${ci}-${ii}`;
+      const el = document.createElement('div');
+      el.className = 'gear-item';
+      el.id = 'gi-'+key;
+      el.innerHTML = `<div class="gear-cb" id="gcb-${key}"><i class="ti ti-check" style="font-size:11px;color:#fff;display:none;" aria-hidden="true"></i></div><span class="gear-text">${item}</span>`;
+      el.addEventListener('click', () => toggleGear(key));
+      grid.appendChild(el);
+    });
+  });
+  document.getElementById('gear-progress-label').textContent = `0 of ${totalItems} items packed`;
+}
+
+function toggleGear(key) {
+  gearChecked[key] = !gearChecked[key];
+  const el = document.getElementById('gi-'+key);
+  const cb = document.getElementById('gcb-'+key);
+  const icon = cb.querySelector('i');
+  if (gearChecked[key]) {
+    el.classList.add('checked');
+    icon.style.display = 'block';
+  } else {
+    el.classList.remove('checked');
+    icon.style.display = 'none';
+  }
+  updateGearProgress();
+}
+
+function updateGearProgress() {
+  const total = Object.values(gearData).reduce((a,c) => a + c.items.length, 0);
+  const checked = Object.values(gearChecked).filter(Boolean).length;
+  const pct = Math.round((checked / total) * 100);
+  document.getElementById('gear-progress-bar').style.width = pct + '%';
+  document.getElementById('gear-progress-label').textContent = `${checked} of ${total} items packed (${pct}%)`;
+}
+
+buildItinerary();
+buildGearList();
+</script>
+</body>
+</html>
