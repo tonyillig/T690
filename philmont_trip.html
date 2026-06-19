@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philmont Scout Ranch Expedition 2026 · Troop 690</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --forest: #2d4a22; --forest-mid: #3d6130; --forest-light: #5a7d45;
+    --stone: #6b6b5e; --stone-light: #9c9b8e; --stone-pale: #e8e6de;
+    --earth: #8b6914; --earth-light: #c49a2a;
+    --summit: #4a7ba7; --summit-light: #6fa3cc;
+    --bg-dark: #1a1f14; --bg-mid: #232b1a; --bg-card: #2a3320; --bg-card-light: #313d26;
+    --text-primary: #e8e6de; --text-secondary: #b0ae9f; --text-muted: #7a7870;
+    --border: rgba(255,255,255,0.1); --accent-gold: #c49a2a; --accent-red: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; }
+
+  .header { background: linear-gradient(180deg, #0e1409 0%, var(--bg-mid) 100%); border-bottom: 1px solid var(--border); padding: 24px 24px 20px; }
+  .back-to-index { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 7px 13px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; color: var(--text-secondary); text-decoration: none; font-size: 13px; font-weight: 600; transition: color 0.15s, border-color 0.15s, background 0.15s; }
+  .back-to-index:hover { color: var(--accent-gold); border-color: var(--accent-gold); background: var(--bg-card-light); }
+  .back-to-index i { font-size: 15px; }
+  .bsa-badge { width: 44px; height: 44px; background: var(--forest-mid); border: 2px solid var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .header h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); letter-spacing: 0.5px; }
+  .header-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .header-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 16px; }
+  .stat-pill { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+  .stat-pill .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
+  .stat-pill .value { font-size: 18px; font-weight: 700; color: var(--accent-gold); }
+
+  .nav-tabs { display: flex; gap: 2px; background: var(--bg-mid); border-bottom: 1px solid var(--border); padding: 0 16px; overflow-x: auto; }
+  .nav-tab { padding: 12px 18px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; display: flex; align-items: center; gap: 6px; background: none; border-left: none; border-right: none; border-top: none; white-space: nowrap; }
+  .nav-tab:hover { color: var(--text-primary); }
+  .nav-tab.active { color: var(--accent-gold); border-bottom-color: var(--accent-gold); }
+
+  .content { padding: 20px; max-width: 960px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+  .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; }
+  .day-table { width: 100%; border-collapse: collapse; }
+  .day-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .day-table td { padding: 12px 12px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+  .day-table tr.clickable { cursor: pointer; transition: background 0.1s; }
+  .day-table tr.clickable:hover td { background: var(--bg-card-light); }
+  .day-table tr.active-row td { background: var(--bg-card-light); border-bottom-color: transparent; }
+  .day-row-label { display: inline-flex; align-items: center; gap: 6px; }
+  .day-num { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-card-light); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-primary); flex-shrink: 0; }
+  .day-num.summit { background: var(--summit); border-color: var(--summit-light); }
+  .day-num.travel { background: var(--stone); border-color: var(--stone-light); }
+  .day-num.conservation { background: #7a3b1e; border-color: #b05a32; }
+  .day-num.split { background: #5a4a7a; border-color: #8b6fb0; }
+  .miles-badge { display: inline-block; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .elev-gain { color: #7db87d; font-weight: 600; }
+  .elev-loss { color: #e07a5f; font-weight: 600; }
+  .camp-name { font-size: 12px; color: var(--accent-gold); }
+  .camp-elev { font-size: 11px; color: var(--text-muted); }
+  .camp-type { font-size: 10px; color: var(--text-muted); letter-spacing: 0.5px; }
+  .expand-icon { float: right; color: var(--text-muted); font-size: 14px; transition: transform 0.2s; }
+  .no-data { color: var(--text-muted); font-style: italic; }
+
+  .drawer-row td { padding: 0 !important; border-bottom: none !important; background: transparent; }
+  .day-drawer { display: none; background: var(--bg-card); border: 1px solid var(--forest-light); border-radius: 0 0 10px 10px; margin: 0 0 8px; overflow: hidden; }
+  .day-drawer.open { display: block; }
+  .drawer-header { background: var(--bg-card-light); padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .drawer-day-num { width: 36px; height: 36px; border-radius: 50%; background: var(--forest-mid); border: 2px solid var(--forest-light); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--text-primary); flex-shrink: 0; }
+  .drawer-day-num.summit { background: var(--summit); border-color: var(--summit-light); }
+  .drawer-day-num.conservation { background: #7a3b1e; border-color: #b05a32; }
+  .drawer-day-num.split { background: #5a4a7a; border-color: #8b6fb0; }
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .split-grid { grid-template-columns: 1fr; } }
+  .split-block { background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .split-block-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .split-block-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .split-block-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .split-members { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .split-member { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-secondary); }
+  .drawer-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+  .drawer-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .drawer-body { padding: 18px; }
+  .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 600px) { .drawer-grid { grid-template-columns: 1fr; } }
+  .drawer-section-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .description-text { font-size: 14px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 18px; }
+  .stats-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .stat-chip { background: var(--bg-dark); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; }
+  .stat-chip .sc-label { font-size: 11px; color: var(--text-muted); }
+  .stat-chip .sc-value { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .waypoints-list { list-style: none; }
+  .waypoints-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; color: var(--text-secondary); }
+  .waypoints-list li:last-child { border-bottom: none; }
+  .wp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--forest-light); flex-shrink: 0; }
+  .wp-dot.high { background: var(--summit-light); }
+  .wp-dot.summit { background: var(--accent-gold); }
+  .wp-dot.program { background: #b05a32; }
+  .wp-elev { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+  .tips-list { list-style: none; }
+  .tips-list li { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .tips-list li:last-child { border-bottom: none; }
+  .tip-icon { color: var(--accent-gold); flex-shrink: 0; margin-top: 1px; }
+  .camp-card { background: var(--bg-dark); border: 1px solid var(--border); border-left: 3px solid var(--accent-gold); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px; }
+  .camp-card-name { font-size: 15px; font-weight: 700; color: var(--accent-gold); margin-bottom: 3px; }
+  .camp-card-elev { font-size: 13px; color: var(--text-secondary); }
+  .chart-wrapper { position: relative; width: 100%; height: 160px; margin-bottom: 18px; }
+  .mini-map-wrapper { width: 100%; height: 220px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+
+  #full-map { width: 100%; height: 520px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .waypoint-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .wp-leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+  .wp-leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .crew-section { margin-bottom: 28px; }
+  .crew-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 620px) { .crew-grid { grid-template-columns: 1fr; } }
+  .crew-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .crew-card-header { background: var(--bg-card-light); padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .crew-card-title { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+  .crew-card-count { font-size: 12px; color: var(--text-muted); }
+  .crew-member { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .crew-member:last-child { border-bottom: none; }
+  .member-info { display: flex; flex-direction: column; gap: 2px; }
+  .member-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .member-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .role-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .rb-advisor { background: rgba(196,154,42,0.2); color: var(--accent-gold); }
+  .rb-adult { background: rgba(74,123,167,0.2); color: var(--summit-light); }
+  .rb-leader { background: rgba(196,154,42,0.15); color: #e0b840; }
+  .rb-scout { background: rgba(90,125,69,0.2); color: #7db87d; }
+  .cert-tag { font-size: 10px; color: #7db87d; }
+  .tot-tag { font-size: 10px; color: var(--accent-gold); }
+  .tot-section { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent-gold); border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; }
+  .tot-title { font-size: 13px; font-weight: 700; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .tot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .tot-person { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-secondary); }
+  .tot-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-gold); flex-shrink: 0; }
+  .timeline-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 24px; }
+  .timeline-cell { background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 12px 14px; }
+  .tl-date { font-size: 12px; font-weight: 700; color: var(--accent-gold); margin-bottom: 4px; }
+  .tl-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+
+  .gear-section { margin-bottom: 24px; }
+  .gear-category { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .gear-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: border-color 0.15s; }
+  .gear-item:hover { border-color: var(--forest-light); }
+  .gear-item.checked { border-color: var(--forest-light); background: rgba(90,125,69,0.15); }
+  .gear-cb { width: 16px; height: 16px; border: 1px solid var(--border); border-radius: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.1s; background: var(--bg-dark); }
+  .gear-item.checked .gear-cb { background: var(--forest-light); border-color: var(--forest-light); }
+  .gear-text { font-size: 13px; color: var(--text-secondary); }
+  .gear-item.checked .gear-text { color: var(--text-primary); }
+  .gear-progress { height: 4px; background: var(--bg-card); border-radius: 2px; margin-bottom: 20px; }
+  .gear-progress-bar { height: 4px; background: var(--forest-light); border-radius: 2px; transition: width 0.3s; }
+  .progress-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+
+  .permit-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+  .permit-card h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+  .permit-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px; }
+  .permit-card ul { font-size: 13px; color: var(--text-secondary); line-height: 1.8; padding-left: 18px; }
+  .alert-box { background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.4); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; color: #e07a5f; line-height: 1.6; display: flex; gap: 10px; }
+  .info-box { background: rgba(74,123,167,0.15); border: 1px solid rgba(74,123,167,0.4); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; color: var(--summit-light); line-height: 1.6; display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="back-to-index" href="index.html"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Trips</a>
+  <div class="header-top">
+    <div class="bsa-badge">&#127956;</div>
+    <div>
+      <h1>Philmont Scout Ranch Expedition</h1>
+      <div class="header-sub">Itinerary 9-4 &nbsp;&middot;&nbsp; Camping HQ &rarr; North Country &rarr; Baldy Mountain &rarr; Camping HQ &nbsp;&middot;&nbsp; July 2026 &nbsp;&middot;&nbsp; Troop 690, Rockwall TX</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill"><div class="label">Total Trek Miles</div><div class="value">43 mi</div></div>
+    <div class="stat-pill"><div class="label">Hiking Days</div><div class="value">8 days</div></div>
+    <div class="stat-pill"><div class="label">Total Elev Gain</div><div class="value">22,080 ft</div></div>
+    <div class="stat-pill"><div class="label">Total Elev Loss</div><div class="value">20,440 ft</div></div>
+    <div class="stat-pill"><div class="label">Baldy Summit</div><div class="value">12,441 ft</div></div>
+    <div class="stat-pill"><div class="label">Participants</div><div class="value">16</div></div>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab(event,'itinerary')"><i class="ti ti-calendar-event" aria-hidden="true"></i> Itinerary</button>
+  <button class="nav-tab" onclick="switchTab(event,'map')"><i class="ti ti-map-2" aria-hidden="true"></i> Full Map</button>
+  <button class="nav-tab" onclick="switchTab(event,'crew')"><i class="ti ti-users" aria-hidden="true"></i> Crew</button>
+  <button class="nav-tab" onclick="switchTab(event,'gear')"><i class="ti ti-backpack" aria-hidden="true"></i> Gear List</button>
+  <button class="nav-tab" onclick="switchTab(event,'info')"><i class="ti ti-info-circle" aria-hidden="true"></i> Info &amp; Prep</button>
+</div>
+
+<!-- ITINERARY PANEL -->
+<div id="panel-itinerary" class="panel active">
+<div class="content">
+  <div class="section-title"><i class="ti ti-route" aria-hidden="true"></i> Day-by-Day Overview</div>
+  <div class="hint" style="margin-bottom:14px;"><i class="ti ti-hand-click" aria-hidden="true"></i> Tap any day row to expand full details, logistics, elevation profile, and maps.</div>
+  <div class="table-wrapper">
+  <table class="day-table">
+    <thead><tr>
+      <th>Day</th><th>Description</th><th>Miles</th><th>Gain</th><th>Loss</th><th>Camp / Sleep</th>
+    </tr></thead>
+    <tbody id="itinerary-tbody"></tbody>
+  </table>
+  </div>
+</div>
+</div>
+
+<!-- MAP PANEL -->
+<div id="panel-map" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-map-pin" aria-hidden="true"></i> Full Route Map &mdash; Philmont North Country</div>
+  <div id="full-map"></div>
+  <div class="waypoint-legend">
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#5a7d45;border:2px solid #7db87d;"></div> Trailhead / HQ</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#4a7ba7;border:2px solid #6fa3cc;"></div> Camp</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#b05a32;border:2px solid #d07a52;"></div> Program Site</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="background:#c49a2a;border:2px solid #e0b840;"></div> Summit</div>
+    <div class="wp-leg-item"><div class="wp-leg-dot" style="width:14px;height:4px;border-radius:2px;background:#5a7d45;"></div> Route</div>
+  </div>
+</div>
+</div>
+
+<!-- CREW PANEL -->
+<div id="panel-crew" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-calendar-stats" aria-hidden="true"></i> Full Trip Timeline</div>
+  <div class="timeline-strip">
+    <div class="timeline-cell"><div class="tl-date">Wed Jul 8 &mdash; Day 0</div><div class="tl-desc">Meet Jungle Trek lot 7am &bull; Drive to NM &bull; Camp near Philmont (TBD)</div></div>
+    <div class="timeline-cell"><div class="tl-date">Thu Jul 9 &mdash; Day 1</div><div class="tl-desc">Arrive HQ &bull; Check-in 8:30&ndash;11:30am &bull; Villa Tour 2:15pm &bull; Opening Campfire</div></div>
+    <div class="timeline-cell"><div class="tl-date">Fri Jul 10&ndash;Fri Jul 17</div><div class="tl-desc">Trek Days 2&ndash;9 &bull; 43 miles &bull; Baldy Summit on Day 7</div></div>
+    <div class="timeline-cell"><div class="tl-date">Fri Jul 17 night</div><div class="tl-desc">Group splits: ToT crew &rarr; PTC &bull; Early group &rarr; Camping HQ</div></div>
+    <div class="timeline-cell"><div class="tl-date">Sat Jul 18 &mdash; Day 10</div><div class="tl-desc">Early group drives home &bull; ToT group hikes Tooth of Time, sleeps PTC</div></div>
+    <div class="timeline-cell"><div class="tl-date">Sun Jul 19 &mdash; Day 11</div><div class="tl-desc">ToT group departs PTC &bull; Drive home &bull; Arrive Rockwall late PM</div></div>
+  </div>
+
+  <div class="section-title"><i class="ti ti-users" aria-hidden="true"></i> Crew Rosters</div>
+  <div class="crew-grid">
+    <div class="crew-card">
+      <div class="crew-card-header">
+        <div class="crew-card-title" style="color:var(--accent-gold);">Crew 1</div>
+        <div class="crew-card-count">8 participants</div>
+      </div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Daryl Wilkerson</div><div class="member-meta"><span>Adult Advisor</span></div></div><span class="role-badge rb-advisor">Advisor</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">David Shasteen</div><div class="member-meta"><span class="cert-tag">CPR &#10003;</span><span class="cert-tag">WFA &#10003;</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-adult">Adult</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Tony Illig</div><div class="member-meta"><span class="cert-tag">CPR &#10003;</span><span class="cert-tag">WFA &#10003;</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-adult">Adult</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Owen Koziol</div><div class="member-meta"><span>Crew Leader</span></div></div><span class="role-badge rb-leader">Crew Lead</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Brooks Hilton</div><div class="member-meta"><span>Scout</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Isaac Wilkerson</div><div class="member-meta"><span>Scout</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Joel Wilkerson</div><div class="member-meta"><span>Scout</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Carson Illig</div><div class="member-meta"><span>Scout</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+    </div>
+    <div class="crew-card">
+      <div class="crew-card-header">
+        <div class="crew-card-title" style="color:var(--summit-light);">Crew 2</div>
+        <div class="crew-card-count">8 participants</div>
+      </div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Duane Piercy</div><div class="member-meta"><span>Adult Advisor</span></div></div><span class="role-badge rb-advisor">Advisor</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Steve Arze</div><div class="member-meta"><span class="cert-tag">CPR &#10003;</span><span class="cert-tag">WFA &#10003;</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-adult">Adult</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Brandon Hall</div><div class="member-meta"><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-adult">Adult</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Noah Bradley</div><div class="member-meta"><span>Crew Leader</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-leader">Crew Lead</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Josh Arze</div><div class="member-meta"><span>Scout</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Nelson Piercy</div><div class="member-meta"><span>Scout</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Mason Hall</div><div class="member-meta"><span>Scout</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+      <div class="crew-member"><div class="member-info"><div class="member-name">Clark Woitas</div><div class="member-meta"><span>Scout</span><span class="tot-tag">ToT &#9733;</span></div></div><span class="role-badge rb-scout">Scout</span></div>
+    </div>
+  </div>
+
+  <div class="tot-section">
+    <div class="tot-title"><i class="ti ti-mountain" aria-hidden="true"></i> Tooth of Time Hikers &mdash; Staying Jul 18, Depart Jul 19</div>
+    <div class="tot-grid">
+      <div class="tot-person"><div class="tot-dot"></div>David Shasteen (C1)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Tony Illig (C1)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Carson Illig (C1)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Steve Arze (C2)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Brandon Hall (C2)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Noah Bradley (C2)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Josh Arze (C2)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Nelson Piercy (C2)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Mason Hall (C2)</div>
+      <div class="tot-person"><div class="tot-dot"></div>Clark Woitas (C2)</div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:10px;">Early departures Jul 18: Daryl Wilkerson, Duane Piercy, Owen Koziol, Brooks Hilton, Isaac Wilkerson, Joel Wilkerson</div>
+  </div>
+</div>
+</div>
+
+<!-- GEAR PANEL -->
+<div id="panel-gear" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-backpack" aria-hidden="true"></i> Scout Gear Checklist &mdash; Philmont 2026</div>
+  <div class="info-box" style="margin-bottom:16px;"><i class="ti ti-sun" style="flex-shrink:0;font-size:18px;margin-top:1px;" aria-hidden="true"></i><div><strong>July weather:</strong> warm days (70s–high 80s), cool nights (mid-40s–low-50s, colder at altitude), and near-daily afternoon thunderstorms. A real rainsuit (jacket + pants, no poncho) and non-cotton layers are essential. List is built from Philmont's official equipment guidance — confirm details against the current Guidebook to Adventure.</div></div>
+  <div class="progress-label" id="gear-progress-label">0 of 0 items packed</div>
+  <div class="gear-progress"><div class="gear-progress-bar" id="gear-progress-bar" style="width:0%"></div></div>
+  <div id="gear-list-container"></div>
+</div>
+</div>
+
+<!-- INFO PANEL -->
+<div id="panel-info" class="panel">
+<div class="content">
+  <div class="section-title"><i class="ti ti-info-circle" aria-hidden="true"></i> Philmont Info &amp; Prep</div>
+  <div class="alert-box"><i class="ti ti-alert-triangle" style="flex-shrink:0;font-size:18px;margin-top:1px;" aria-hidden="true"></i><div><strong>Afternoon lightning is a serious risk at elevation.</strong> Thunderstorms develop quickly over the Sangre de Cristos in July. Be off all exposed ridges &mdash; especially Baldy &mdash; by noon. This is non-negotiable.</div></div>
+  <div class="info-box"><i class="ti ti-info-circle" style="flex-shrink:0;font-size:18px;margin-top:1px;" aria-hidden="true"></i><div><strong>No changes possible after itinerary selection.</strong> Camps, food pickups, and bus transport cannot be modified. Food pickups: Day 2 at Camping HQ, Day 4 at PONIL.</div></div>
+  <div class="permit-card"><h3>Check-In &amp; Logistics</h3><ul><li>Check-in: 8:30&ndash;11:30am MT, July 9 (Day 1) at Camping HQ</li><li>Villa Philmont Tour: 2:15pm Day 1</li><li>Opening Campfire: Day 1 evening</li><li>Day 2: Bus to Six Mile Gate Trailhead &rarr; begin trek</li><li>Day 9: Hike out to Maxwell Trailhead &rarr; bus back to HQ</li><li>Closing Campfire: Day 9 evening at Camping HQ</li></ul></div>
+  <div class="permit-card"><h3>Medical Requirements</h3><ul><li>BSA Annual Health &amp; Medical Record: Parts A, B &amp; C required</li><li>Part C: physician sign-off within 12 months of trek start date</li><li>Height/weight limits strictly enforced at Philmont check-in &mdash; no exceptions</li><li>Minimum two adults per crew must hold current CPR certification</li><li>Wilderness First Aid (WFA) certification required &mdash; 3 certs on file for this trek</li></ul></div>
+  <div class="permit-card"><h3>Altitude &amp; Health</h3><ul><li>Camping HQ: ~6,900 ft &nbsp;&bull;&nbsp; Max camp (Copper Park): 10,534 ft &nbsp;&bull;&nbsp; Baldy: 12,441 ft</li><li>July temperatures: 75&ndash;85&deg;F at base, 40&ndash;55&deg;F at Copper Park, 30&ndash;45&deg;F near Baldy summit</li><li>Driving to NM on Jul 8 and sleeping near Philmont helps acclimatize before Day 1</li><li>Altitude symptoms: headache, nausea, fatigue, loss of coordination &rarr; descend and report</li><li>Drink water constantly &mdash; minimum 4L per day on high-gain days</li></ul></div>
+  <div class="permit-card"><h3>Bears &amp; Wildlife</h3><ul><li>Philmont provides bear bags &mdash; no personal canisters needed</li><li>Bear bag hang required every night; technique reviewed with ranger on Day 2</li><li>No food, toothpaste, sunscreen, or scented items inside tents &mdash; ever</li><li>Black bears are active on Philmont; give them distance and make noise on trail</li></ul></div>
+  <div class="permit-card"><h3>Conservation Day &mdash; Day 4 (Elkhorn)</h3><p>New Trail Construction project at Elkhorn, starting at <strong>2:00 PM</strong>. Full crew required. Pack work gloves in your top pocket for quick access. Wear rugged clothes. This is one of the most meaningful program moments of the trek.</p></div>
+  <div class="permit-card"><h3>Camp Types</h3><ul><li><strong>Staffed camps</strong> (PONIL, PUEBLANO, MIRANDA): program staff on-site, cantina, showers may be available, food storage</li><li><strong>Trail camps</strong> (McBride, Elkhorn, Copper Park): primitive sites, bear hangs required, no staff</li><li><strong>Camping HQ</strong>: full base camp facilities, restrooms, commissary</li></ul></div>
+  <div class="permit-card"><h3>Leave No Trace</h3><ul><li>Pack out all trash &mdash; leave nothing behind</li><li>Bury human waste 6&Prime; deep, 200 ft from water and trails (trowel on gear list)</li><li>Campfires: follow Philmont regulations by area &mdash; staff will advise</li><li>Stay on marked trails; do not cut switchbacks</li></ul></div>
+</div>
+</div>
+
+<script>
+
+const days = [
+  {
+    day:0, label:"Day 0", date:"Wed Jul 8", type:"drive", expandable:true,
+    title:"Departure Day — Rockwall, TX → New Mexico",
+    desc:"The adventure begins. The full group meets at the Jungle Trek parking lot in Rockwall, TX for a 7:00 AM departure. We caravan west toward New Mexico, covering most of the ~10-hour drive to Philmont today so Day 1 starts fresh and closer to the ranch. Rather than driving all the way in, we overnight at a campsite somewhere within striking distance of Philmont (location TBD — to be researched and confirmed). This partial drive also helps the crew begin acclimating to higher elevation before check-in. NOTE: all logistics below are DRAFT and need to be confirmed.",
+    miles:null, gain:null, loss:null,
+    camp:"Campsite near Philmont (TBD)", campElev:null, campType:"To be determined",
+    waypoints:[
+      {name:"Meet: Jungle Trek parking lot, Rockwall TX",elev:null,type:"program"},
+      {name:"Depart 7:00 AM sharp",elev:null,type:"program"},
+      {name:"Drive west toward NM (~most of the way)",elev:null,type:"normal"},
+      {name:"Overnight: campsite near Philmont (TBD)",elev:null,type:"normal"}
+    ],
+    tips:[
+      "DRAFT — confirm all details before the trip.",
+      "Meeting spot: Jungle Trek parking lot, Rockwall, TX.",
+      "Departure: 7:00 AM — arrive early to load and stage vehicles.",
+      "Day 0 overnight campsite is still to be determined — Tony will research a spot partway between Rockwall and Philmont.",
+      "Confirm driver assignments, vehicle list, and a gas/food stop plan.",
+      "Sleeping partway tonight begins altitude acclimatization."
+    ],
+    elevProfile:null
+  },
+  {
+    day:1, label:"Day 1", date:"Thu Jul 9", type:"travel", expandable:true,
+    title:"Arrival Day — Camping HQ",
+    desc:"Travel day and orientation. Finish the drive from our Day 0 campsite to Philmont's Camping HQ (~20–30 min from the overnight spot once we're close). Arrive for check-in, complete gear check and crew photos, tour Villa Philmont, pick up food and crew boxes, and gather for the Opening Campfire that marks the official start of your Philmont adventure. Tonight you sleep at base camp — tomorrow the real trek begins.",
+    miles:null, gain:null, loss:null,
+    camp:"Camping HQ", campElev:6900, campType:"Base Camp",
+    waypoints:[
+      {name:"Drive from Day 0 campsite to Philmont HQ",elev:6900,type:"normal"},
+      {name:"Check-in: 8:30–11:30am MT",elev:6900,type:"program"},
+      {name:"Villa Philmont Tour: 2:15pm",elev:6950,type:"program"},
+      {name:"Opening Campfire (evening)",elev:6900,type:"program"}
+    ],
+    tips:[
+      "SCHEDULE (confirm with Philmont): Check-in 8:30–11:30am MT.",
+      "Villa Philmont Tour at 2:15pm.",
+      "Opening Campfire in the evening.",
+      "Gear check is rigorous: height/weight limits enforced; all required items verified.",
+      "Pick up your crew food box and verify contents before Day 2.",
+      "Get to bed early — Day 2 starts with ranger training at the trailhead."
+    ],
+    elevProfile:null
+  },
+  {
+    day:2, label:"Day 2", date:"Fri Jul 10", type:"hike",
+    title:"Camping HQ → McBride Canyon",
+    desc:"Your first day on trail. A bus takes your crew to Six Mile Gate Trailhead where your Philmont Ranger joins the group for a full morning of ranger training. You'll cover bear bag hangs, Leave No Trace protocols, trail navigation, water treatment, and emergency procedures — pay close attention, this knowledge carries you for eight days. After training, push 2.6 miles through Middle Ponil Canyon country to your first trail camp at McBride Canyon. A gentle opener, but the trailhead sits at nearly 7,000 ft — altitude affects everyone differently.",
+    miles:2.6, gain:1150, loss:740,
+    camp:"McBride Canyon", campElev:7132, campType:"Trail Camp",
+    waypoints:[
+      {name:"Six Mile Gate Trailhead",elev:6950,type:"normal"},
+      {name:"Ranger Training area",elev:7000,type:"program"},
+      {name:"Middle Ponil Canyon",elev:7400,type:"normal"},
+      {name:"McBride Canyon camp",elev:7132,type:"normal"}
+    ],
+    tips:[
+      "Ranger training may run into early afternoon — be patient, it's worth it.",
+      "Practice your bear bag hang tonight; everyone should know the system cold.",
+      "Drink twice as much water as you think you need — altitude dehydration is sneaky.",
+      "This short day is by design — give your legs and lungs a gentle introduction."
+    ],
+    elevProfile:[6900,7100,7400,7800,7500,7200,7132]
+  },
+  {
+    day:3, label:"Day 3", date:"Sat Jul 11", type:"hike",
+    title:"McBride Canyon → PONIL (North Ponil Canyon)",
+    desc:"A full program day through the historic North Ponil Canyon. Your first attraction is Indian Writings — ancient Ancestral Puebloan petroglyphs carved into canyon sandstone. Take your time at the writings; they're irreplaceable and thousands of years old. The route then climbs to Hart Peak (7,975 ft), your first real summit with panoramic views across the northern Sangre de Cristos. Descend to PONIL staffed camp for the Philturn Five Points Camp program, the famous Cantina, and a Chuckwagon Dinner followed by a campfire show. One of the most program-rich days of the trek.",
+    miles:5.1, gain:1960, loss:1970,
+    camp:"PONIL (Staffed)", campElev:7200, campType:"Staffed Camp — Showers possible",
+    waypoints:[
+      {name:"Indian Writings (Ancestral Puebloan petroglyphs)",elev:7400,type:"program"},
+      {name:"Hart Peak",elev:7975,type:"high"},
+      {name:"Philturn Five Points Camp",elev:7300,type:"program"},
+      {name:"PONIL Cantina",elev:7200,type:"program"},
+      {name:"PONIL staffed camp",elev:7200,type:"normal"}
+    ],
+    tips:[
+      "Indian Writings: look closely, don't touch — these petroglyphs are thousands of years old.",
+      "Hart Peak (7,975 ft) — your first summit view, worth the side trip.",
+      "Chuckwagon dinner is one of Philmont's classic experiences — enjoy every bite.",
+      "Pick up your next food supply at PONIL before departure tomorrow."
+    ],
+    elevProfile:[7132,7400,7600,7975,7700,7400,7200]
+  },
+  {
+    day:4, label:"Day 4", date:"Sun Jul 12", type:"conservation",
+    title:"PONIL → Elkhorn (Conservation Day)",
+    desc:"Your hardest climbing day is also your Conservation Day. The route climbs aggressively from PONIL, gaining 3,490 feet — by far the most vertical of the entire trek. Arrive at Elkhorn for a 2:00 PM start on a New Trail Construction project, putting real physical labor into the backcountry for future crews. This is one of Philmont's most meaningful program moments: your crew will leave something lasting on this land. Food pickup at PONIL before departure — don't leave without it.",
+    miles:5.1, gain:3490, loss:2100,
+    camp:"Elkhorn", campElev:8500, campType:"Trail Camp",
+    waypoints:[
+      {name:"PONIL Camp (food pickup here)",elev:7200,type:"program"},
+      {name:"Canyon exit — steep climb begins",elev:8000,type:"normal"},
+      {name:"Ridge traverse",elev:9500,type:"high"},
+      {name:"Elkhorn — Conservation site",elev:8500,type:"normal"}
+    ],
+    tips:[
+      "Food pickup at PONIL before you leave — double-check your crew box.",
+      "Conservation begins at 2:00 PM sharp — work gloves in your top pocket.",
+      "3,490 ft of gain is the biggest climb day; start early and keep a steady pace.",
+      "You're above 9,000 ft by midday — drink water constantly and eat salty snacks.",
+      "Trail work is hard but rewarding — this is why Philmont matters."
+    ],
+    elevProfile:[7200,7800,8500,9200,9800,10000,9400,8500]
+  },
+  {
+    day:5, label:"Day 5", date:"Mon Jul 13", type:"hike",
+    title:"Elkhorn → PUEBLANO (Challenge Course)",
+    desc:"After the brutal climb of Day 4, this day opens with a welcome descent before delivering one of the trek's most memorable program experiences: the Challenge Course at Head of Dean. Teamwork, trust, and communication are tested across the course elements — this is where a group of individuals becomes a crew. Continental Tie and Lumber Co brings the history of New Mexico's logging era to life in a hands-on way. Arrive at PUEBLANO staffed camp for a campfire show. Showers may be available — take advantage of them.",
+    miles:5.1, gain:1900, loss:2350,
+    camp:"PUEBLANO (Staffed)", campElev:8100, campType:"Staffed Camp — Showers possible",
+    waypoints:[
+      {name:"Elkhorn camp",elev:8500,type:"normal"},
+      {name:"Head of Dean — Challenge Course",elev:9200,type:"program"},
+      {name:"Continental Tie & Lumber Co",elev:8800,type:"program"},
+      {name:"PUEBLANO staffed camp",elev:8100,type:"normal"}
+    ],
+    tips:[
+      "Challenge Course: every crew member participates — no sitting it out.",
+      "Continental Tie & Lumber is historically rich — engage with the program staff.",
+      "PUEBLANO showers: if available, use them. You won't have another until MIRANDA.",
+      "Campfire show tonight — don't miss it."
+    ],
+    elevProfile:[8500,9200,9100,8800,8400,8100]
+  },
+  {
+    day:6, label:"Day 6", date:"Tue Jul 14", type:"hike",
+    title:"PUEBLANO → Copper Park (High Country)",
+    desc:"The approach to Baldy country. Today climbs 4,270 feet — the second-biggest gain day — as you push into the high reaches of Philmont toward Copper Park at 10,534 ft. En route, the Claude Mining and Milling Company program at French Henry Mine delivers a hands-on experience at a genuine historic mining site. As camp elevation climbs above 10,000 ft for the first time, altitude becomes real — hydrate aggressively and take the Baldy Hike Prep briefing seriously. Tonight you lay out your summit gear and prepare for the biggest day.",
+    miles:5.7, gain:4270, loss:1810,
+    camp:"Copper Park", campElev:10534, campType:"Trail Camp (~10,534 ft)",
+    waypoints:[
+      {name:"PUEBLANO camp",elev:8100,type:"normal"},
+      {name:"French Henry Mine — Claude Mining & Milling Co",elev:9500,type:"program"},
+      {name:"Upper Copper Park approach",elev:10200,type:"high"},
+      {name:"Copper Park camp",elev:10534,type:"high"}
+    ],
+    tips:[
+      "4,270 ft gain — second hardest climb day — start early, slow and steady.",
+      "French Henry is a real operating historic mine, a great program stop.",
+      "At 10,534 ft tonight, altitude symptoms can hit hard — hydrate all day.",
+      "Baldy Hike Prep briefing at camp: understand turnaround time requirements.",
+      "Lay out ALL summit gear tonight: extra layers, snacks, headlamp, first aid."
+    ],
+    elevProfile:[8100,8500,9200,9800,10200,10534]
+  },
+  {
+    day:7, label:"Day 7", date:"Wed Jul 15", type:"summit",
+    title:"SUMMIT DAY: Copper Park → Baldy Mountain → Baldy Town",
+    desc:"The summit day. Baldy Mountain at 12,441 ft is the high point of Philmont and the crown jewel of this itinerary. Ten and a half miles with 6,330 feet of gain and loss makes this the most demanding day of the trek. Depart early from Copper Park, ascend through mining district country, and push up the final ridge to the summit. On a clear July morning, the views span from the Sangre de Cristos to the high plains of eastern New Mexico. Watch every crew member above 11,000 ft for altitude symptoms. Sign the summit register — it counts. Descend to camp at Copper Park / Baldy Town.",
+    miles:10.8, gain:6330, loss:6330,
+    camp:"Copper Park / Baldy Town", campElev:10200, campType:"Trail Camp",
+    waypoints:[
+      {name:"Copper Park camp",elev:10534,type:"normal"},
+      {name:"Baldy Town / Mining District lower",elev:10800,type:"normal"},
+      {name:"Baldy shoulder",elev:11900,type:"high"},
+      {name:"Baldy Mountain SUMMIT",elev:12441,type:"summit"},
+      {name:"Baldy Town / Mining District program",elev:10200,type:"program"}
+    ],
+    tips:[
+      "Depart well before dawn if possible — summit by 10am to beat afternoon storms.",
+      "Lightning at 12,441 ft is a lethal risk. If you hear thunder, descend immediately.",
+      "Watch every Scout above 11,000 ft: persistent headache, confusion, stumbling = descend.",
+      "Sign the summit register — a Philmont tradition dating back generations.",
+      "The descent back to camp is long; pace carefully and protect your knees.",
+      "Baldy Mining District program on the way down — don't skip it."
+    ],
+    elevProfile:[10534,10800,11200,11600,11900,12200,12441,12200,11500,10800,10200]
+  },
+  {
+    day:8, label:"Day 8", date:"Thu Jul 16", type:"hike",
+    title:"Copper Park → MIRANDA (Fur Trade Country)",
+    desc:"A long descent day covering 6.7 miles and dropping 4,510 feet back toward lower elevations. Your legs will be tired from Baldy, so trekking poles are essential — this is not a day to skip them. The Bent, St. Vrain and Company Fur Trading program at MIRANDA delivers rich history of the mountain man era in the Sangre de Cristos, when French Canadian and American trappers crossed this same terrain in the early 1800s. MIRANDA is a staffed camp — showers may be available and are extremely well-earned.",
+    miles:6.7, gain:2910, loss:4510,
+    camp:"MIRANDA (Staffed)", campElev:8900, campType:"Staffed Camp — Showers possible",
+    waypoints:[
+      {name:"Copper Park / Baldy Town",elev:10200,type:"normal"},
+      {name:"Upper canyon descent",elev:9500,type:"normal"},
+      {name:"Mid-canyon",elev:9000,type:"normal"},
+      {name:"MIRANDA staffed camp",elev:8900,type:"normal"}
+    ],
+    tips:[
+      "Trekking poles are mandatory today — 4,510 ft of descent wrecks unprotected knees.",
+      "Pace the descent — tired legs on steep terrain is when injuries happen.",
+      "Fur Trading program at MIRANDA is historically excellent — engage with it.",
+      "MIRANDA showers: use them if available — you're heading home tomorrow.",
+      "This is your last night on trail — take a moment with your crew."
+    ],
+    elevProfile:[10200,9800,9500,9200,9000,8900]
+  },
+  {
+    day:9, label:"Day 9", date:"Fri Jul 17", type:"hike",
+    title:"MIRANDA → Maxwell Trailhead → Camping HQ (Group Split Tonight)",
+    desc:"A short, bittersweet final day on trail. Just 1.7 miles from MIRANDA to Maxwell Trailhead — a gentle descent that gives the crew time to reflect on everything covered over the past nine days. Closing Campfire at Camping HQ tonight celebrates what the crew accomplished across 43 miles of Philmont backcountry. IMPORTANT — the group splits tonight: the 10 Tooth of Time hikers move over to the Philmont Training Center (PTC) to sleep in canvas tents with electricity, while the 6 early-departure members sleep at Camping HQ and drive home tomorrow.",
+    miles:1.7, gain:70, loss:630,
+    camp:"PTC (ToT group) / Camping HQ (early group)", campElev:6900, campType:"Split: PTC + Base Camp",
+    waypoints:[
+      {name:"MIRANDA camp",elev:8900,type:"normal"},
+      {name:"Trail descent",elev:8200,type:"normal"},
+      {name:"Maxwell Trailhead (bus pickup)",elev:7500,type:"normal"},
+      {name:"Camping HQ — Closing Campfire",elev:6900,type:"program"},
+      {name:"ToT group → Philmont Training Center (sleep)",elev:6900,type:"program"}
+    ],
+    tips:[
+      "Short day by design — walk slowly and talk about what just happened.",
+      "Closing Campfire tonight: come prepared to say something to your crew.",
+      "TONIGHT THE GROUP SPLITS: ToT hikers sleep at the Philmont Training Center; early-departure members sleep at Camping HQ.",
+      "ToT group: settle into PTC canvas tents (electricity + private showers available).",
+      "Early group: gear care tonight — hang tent and sleeping bag to dry; pack for tomorrow's drive."
+    ],
+    elevProfile:[8900,8600,8200,7500,7000,6900]
+  },
+  {
+    day:10, label:"Day 10", date:"Sat Jul 18", type:"split",
+    title:"Group Splits — Drive Home OR Tooth of Time Hike",
+    desc:"Two paths today. The early-departure group (6 members) packs up at Camping HQ and begins the long drive back to Rockwall, TX. The Tooth of Time group (10 members) stays for a Post-Trek Tooth Hike from the Philmont Training Center — one last summit to cap the adventure, with a sack lunch at the top. Tap each drawer below for that group's plan.",
+    miles:null, gain:null, loss:null,
+    camp:"Drive group: Rockwall (late PM) / ToT group: PTC", campElev:null, campType:"Split day",
+    multiDrawer:[
+      {
+        key:"drive",
+        icon:"ti-car",
+        title:"Group A — Drive Home to Rockwall",
+        subtitle:"Sat Jul 18 · 6 members departing",
+        desc:"The early-departure group leaves Philmont this morning and drives back to Texas, arriving in Rockwall late in the evening. This is a long day behind the wheel — plan rotations, fuel stops, and a meal on the road.",
+        members:["Daryl Wilkerson","Duane Piercy","Owen Koziol","Brooks Hilton","Isaac Wilkerson","Joel Wilkerson"],
+        tips:[
+          "Pack and load vehicles the night before for an early start.",
+          "Long drive (~10 hrs) — rotate drivers and plan fuel/food stops.",
+          "Confirm the return caravan plan and check in along the way.",
+          "Arrive Rockwall late PM — arrange pickups in advance."
+        ],
+        showToTMap:false
+      },
+      {
+        key:"tot",
+        icon:"ti-mountain",
+        title:"Group B — Tooth of Time Hike",
+        subtitle:"Sat Jul 18 · 10 members · ~6 mi, ~2,300 ft gain",
+        desc:"The Post-Trek Tooth of Time hike — Philmont's iconic final summit. The trail begins at Philmont main camp (Camping HQ), at the trailhead on the western perimeter just west of the welcome center, marked by the famous 'Welcome Back — You Made It!' sign. It's roughly a 6-mile route with about 2,300 ft of vertical gain, climbing the gentle switchbacks of the Tooth of Time Ridge. The final quarter-mile is a 440-ft Class 3 boulder scramble to the summit — hands required, but no ropes. Drop packs at the base, scramble up, and enjoy a sack lunch with one of the most famous views in Scouting. Tonight the ToT group sleeps at the Philmont Training Center.",
+        members:["David Shasteen","Tony Illig","Carson Illig","Steve Arze","Brandon Hall","Noah Bradley","Josh Arze","Nelson Piercy","Mason Hall","Clark Woitas"],
+        tips:[
+          "SCHEDULE: confirm exact start time and staff-guide details by calling Philmont.",
+          "Trailhead: western perimeter of main camp, by the 'Welcome Back' sign.",
+          "Carry the Philmont South Country section map.",
+          "Little shade on the lower half — sunscreen, hat, and lots of water (no water on the ridge).",
+          "Final 1/4 mile is a Class 3 scramble — use hands, take it slow.",
+          "Bring a small daypack for the summit push; leave big packs at the base.",
+          "PTC sleeping tonight: canvas tents with electricity + private showers."
+        ],
+        showToTMap:true,
+        elevProfile:[6900,7400,8000,8600,9003,8600],
+        route:[[36.4610,-104.9634],[36.4520,-104.9720],[36.4450,-104.9830],[36.4400,-104.9920],[36.4410,-105.0010]]
+      }
+    ]
+  },
+  {
+    day:11, label:"Day 11", date:"Sun Jul 18→19", type:"drive", expandable:true,
+    title:"Tooth of Time Group — Drive Home to Rockwall",
+    desc:"The final day for the Tooth of Time group. After a night at the Philmont Training Center, the 10 ToT members pack up and begin the drive back to Rockwall, TX, arriving late in the evening. The same long-haul logistics as the early group: rotate drivers, plan stops, and confirm pickups at home.",
+    miles:null, gain:null, loss:null,
+    camp:"Rockwall, TX (late PM)", campElev:null, campType:"Home",
+    waypoints:[
+      {name:"Depart Philmont Training Center (morning)",elev:6900,type:"program"},
+      {name:"Drive east toward Texas (~10 hrs)",elev:null,type:"normal"},
+      {name:"Arrive Rockwall, TX — late PM",elev:null,type:"normal"}
+    ],
+    tips:[
+      "ToT group only — 10 members.",
+      "Pack and load at PTC the night before for an early start.",
+      "Long drive (~10 hrs) — rotate drivers and plan fuel/food stops.",
+      "Arrive Rockwall late PM — arrange pickups in advance.",
+      "Post-trip gear care: dry tents and bags, clean cookware once home."
+    ],
+    elevProfile:null
+  }
+];
+
+const gearData = [
+  {category:"Pack & Carry",icon:"ti-backpack",items:["Internal-frame pack, padded hip belt, 65–85L (rental $30 at Base Camp)","Pack rain cover — REQUIRED (it will rain)","Trekking poles (also serve as dining-fly poles)","Daypack / summit pack for Baldy & Tooth of Time","6–12 assorted zip-loc bags (pack clothing by type, keeps dry)","Compression stuff sacks"]},
+  {category:"Sleep System",icon:"ti-tent",items:["Sleeping bag — 20°F rating (nights drop to 30s–40s at altitude)","Sleeping bag stuff sack lined with trash bag (waterproofing)","Sleeping pad (closed-cell or insulated)","Ground cloth / Tyvek — REQUIRED, not provided by Philmont","Tent: MSR Thunder Ridge 2-person — provided free by Philmont","Dedicated sleep clothes (worn only in bag): t-shirt + shorts"]},
+  {category:"Clothing — July Trek",icon:"ti-shirt",items:["Synthetic hiking shirts x2–3 (NO cotton)","Synthetic t-shirts x2 (NO cotton)","1–2 synthetic insulating layers (must layer together)","Long-sleeve shirt for cool evenings (non-cotton)","Convertible zip-off hiking pants x2","Hiking shorts (if not using zip-offs)","Rainsuit: jacket + rain pants — REQUIRED (NO poncho)","Underwear x3 (synthetic)","Warm stocking cap (wool or synthetic)","Brimmed sun hat or cap","Lightweight gloves / liners (Baldy & Tooth summit mornings)","Work gloves — Conservation Day 4","Bandana"]},
+  {category:"Footwear",icon:"ti-shoe",items:["Mid/high-top waterproof hiking boots — well broken in","Camp shoes / lightweight sneakers (closed-toe)","Heavy hiking socks x3 (wool or synthetic)","Light liner socks x3 (synthetic, blister prevention)","Gaiters (optional — dust & scree)"]},
+  {category:"Hydration & Water",icon:"ti-droplet",items:["Two 1-qt Nalgene water bottles minimum (4L capacity total)","Water treatment: filter or Micropur tablets","Electrolyte mix / drink powder","Collapsible water carry (optional, dry stretches)"]},
+  {category:"Navigation & Safety",icon:"ti-compass",items:["Compass","Philmont map (issued at HQ) — North Country + South for Tooth","Headlamp + spare batteries","Emergency whistle","Personal first-aid kit (blister care, moleskin)","Pocket knife (small — Totin' Chip for Scouts)","Lighter / waterproof matches","Sun protection: SPF 30+ sunscreen, SPF lip balm","Sunglasses (UV — high-altitude glare)"]},
+  {category:"Crew Gear (shared)",icon:"ti-flame",items:["White-gas stove: MSR WhisperLite / DragonFly / Optimus Nova","White gas — ~6 oz per person","Two 8-qt pots (wash + rinse) — free loan at Base Camp","Two 100-ft x ¼\" bear ropes (provided free; NO pulleys)","Bear bags for smellables (provided free)","Dining fly / tarp","Trash bags","Crew first-aid kit"]},
+  {category:"Eating & Personal Care",icon:"ti-heart",items:["Bowl + cup (hard-sided, not collapsible)","Spoon","Biodegradable camp soap (Camp Suds — a little goes far)","Toothbrush + toothpaste (smellable — bear bag at night)","Hand sanitizer","Toilet paper (personal supply)","Foot powder (soothes feet, reduces blisters)","Insect repellent","Small camp towel / pack towel","Personal medications (declare at check-in)"]},
+  {category:"Required Documents",icon:"ti-id",items:["BSA Health & Medical Record — Parts A, B & C (physician within 12 mo)","Class C medical with height/weight within limits","BSA membership card","CPR cert card (adults — required)","WFA cert card","Insurance card copy","Cash / card for Tooth of Time Traders & ATMs"]},
+  {category:"Recommended Extras",icon:"ti-star",items:["Philmont Passport / journal + pen","Camera (or use phone — limited charging)","Spork backup","Watch (for trail timing & weather windows)","Lightweight book of matches in waterproof bag","Duct tape (wrap a bit around a pole — gear repair)","Extra ziplocs for trash-out"]}
+];
+
+const philmontWaypoints = [
+  {name:"Camping HQ",coords:[36.463,-104.908],elev:6900,type:"trailhead"},
+  {name:"Six Mile Gate Trailhead",coords:[36.483,-104.923],elev:6950,type:"trailhead"},
+  {name:"McBride Canyon",coords:[36.528,-104.965],elev:7132,type:"camp"},
+  {name:"Hart Peak",coords:[36.556,-104.978],elev:7975,type:"pass"},
+  {name:"Indian Writings",coords:[36.548,-104.980],elev:7400,type:"program"},
+  {name:"PONIL Camp",coords:[36.583,-104.998],elev:7200,type:"camp"},
+  {name:"Elkhorn",coords:[36.625,-105.052],elev:8500,type:"camp"},
+  {name:"Head of Dean / Challenge Course",coords:[36.610,-105.070],elev:9200,type:"program"},
+  {name:"PUEBLANO Camp",coords:[36.568,-105.103],elev:8100,type:"camp"},
+  {name:"French Henry Mine",coords:[36.592,-105.145],elev:9500,type:"program"},
+  {name:"Copper Park",coords:[36.618,-105.172],elev:10534,type:"camp"},
+  {name:"Baldy Mountain",coords:[36.617,-105.215],elev:12441,type:"summit"},
+  {name:"MIRANDA Camp",coords:[36.558,-105.128],elev:8900,type:"camp"},
+  {name:"Maxwell Trailhead",coords:[36.493,-105.048],elev:7500,type:"trailhead"}
+];
+
+const dayRouteSegments = {
+  2:[[36.463,-104.908],[36.483,-104.923],[36.510,-104.948],[36.528,-104.965]],
+  3:[[36.528,-104.965],[36.548,-104.980],[36.556,-104.978],[36.572,-104.995],[36.583,-104.998]],
+  4:[[36.583,-104.998],[36.600,-105.015],[36.615,-105.035],[36.625,-105.052]],
+  5:[[36.625,-105.052],[36.613,-105.068],[36.610,-105.070],[36.597,-105.082],[36.580,-105.095],[36.568,-105.103]],
+  6:[[36.568,-105.103],[36.578,-105.122],[36.592,-105.145],[36.608,-105.162],[36.618,-105.172]],
+  7:[[36.618,-105.172],[36.618,-105.185],[36.620,-105.195],[36.617,-105.203],[36.617,-105.215],[36.617,-105.203],[36.615,-105.185],[36.608,-105.168]],
+  8:[[36.608,-105.168],[36.598,-105.152],[36.578,-105.138],[36.558,-105.128]],
+  9:[[36.558,-105.128],[36.535,-105.098],[36.510,-105.072],[36.493,-105.048],[36.463,-104.908]]
+};
+
+const dayColors = {
+  2:'#5a7d45',3:'#8b6914',4:'#b05a32',5:'#4a7ba7',
+  6:'#3d6130',7:'#c49a2a',8:'#6b6b5e',9:'#5a7d45'
+};
+
+let gearChecked = {};
+let openDrawer = null;
+let fullMapInit = false;
+let miniMapInits = {};
+
+function switchTab(e,tab) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  e.currentTarget.classList.add('active');
+  if(tab==='map') initFullMap();
+}
+
+function buildItinerary() {
+  const tbody = document.getElementById('itinerary-tbody');
+  days.forEach((d,idx) => {
+    const isHike = ['hike','summit','conservation'].includes(d.type);
+    const isExpandable = isHike || d.expandable || d.type==='split';
+    let numCls = '';
+    if(d.type==='summit') numCls='summit';
+    else if(d.type==='conservation') numCls='conservation';
+    else if(d.type==='split') numCls='split';
+    else if(d.type==='travel'||d.type==='drive') numCls='travel';
+    const tr = document.createElement('tr');
+    tr.id = 'dayrow-'+idx;
+    if(isExpandable) tr.classList.add('clickable');
+    tr.innerHTML = `
+      <td><div class="day-row-label">
+        <span class="day-num ${numCls}">${d.day}</span>
+        <span style="font-size:12px;color:var(--text-muted);">${d.date}</span>
+      </div></td>
+      <td style="color:var(--text-primary);font-weight:600;">
+        ${d.title}
+        ${isExpandable?'<i class="ti ti-chevron-right expand-icon" id="icon-'+idx+'" aria-hidden="true"></i>':''}
+      </td>
+      <td>${d.miles?'<span class="miles-badge">'+d.miles+' mi</span>':'<span class="no-data">—</span>'}</td>
+      <td>${d.gain?'<span class="elev-gain">+'+d.gain.toLocaleString()+' ft</span>':'<span class="no-data">—</span>'}</td>
+      <td>${d.loss?'<span class="elev-loss">-'+d.loss.toLocaleString()+' ft</span>':'<span class="no-data">—</span>'}</td>
+      <td><div class="camp-name">${d.camp}</div>${d.campElev?'<div class="camp-elev">'+d.campElev.toLocaleString()+' ft</div>':''}<div class="camp-type">${d.campType||''}</div></td>`;
+    if(isExpandable) tr.addEventListener('click',()=>toggleDrawer(idx));
+    tbody.appendChild(tr);
+
+    // Inline drawer row directly beneath this day
+    if(isExpandable) {
+      const drawerRow = document.createElement('tr');
+      drawerRow.className = 'drawer-row';
+      drawerRow.id = 'drawerrow-'+idx;
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.style.padding = '0';
+      const drawer = document.createElement('div');
+      drawer.id = 'drawer-'+idx;
+      drawer.className = 'day-drawer';
+      drawer.innerHTML = d.multiDrawer ? buildMultiDrawerHTML(d,idx) : buildDrawerHTML(d,idx);
+      cell.appendChild(drawer);
+      drawerRow.appendChild(cell);
+      tbody.appendChild(drawerRow);
+    }
+  });
+}
+
+function buildMultiDrawerHTML(d,idx) {
+  const blocks = d.multiDrawer.map((g,gi)=>{
+    const membersHtml = g.members.map(m=>`<div class="split-member"><div class="tot-dot"></div>${m}</div>`).join('');
+    const tipsHtml = g.tips.map(t=>`<li><i class="ti ti-chevron-right tip-icon" aria-hidden="true"></i>${t}</li>`).join('');
+    return `
+      <div class="split-block">
+        <div class="split-block-header">
+          <i class="ti ${g.icon}" aria-hidden="true" style="font-size:20px;color:var(--accent-gold);"></i>
+          <div>
+            <div class="split-block-title">${g.title}</div>
+            <div class="split-block-sub">${g.subtitle}</div>
+          </div>
+        </div>
+        <p class="description-text" style="margin-bottom:14px;">${g.desc}</p>
+        <div class="drawer-section-label">Who's in this group (${g.members.length})</div>
+        <div class="split-members">${membersHtml}</div>
+        <div class="drawer-section-label" style="margin-top:14px;">Tips &amp; Notes</div>
+        <ul class="tips-list" style="margin-bottom:14px;">${tipsHtml}</ul>
+        ${g.elevProfile?`
+        <div class="drawer-section-label">Tooth of Time Elevation Profile</div>
+        <div class="chart-wrapper">
+          <canvas id="chart-${idx}-${gi}" role="img" aria-label="Tooth of Time elevation profile"></canvas>
+        </div>`:''}
+        ${g.showToTMap?`
+        <div class="drawer-section-label">Tooth of Time Route Map</div>
+        <div class="mini-map-wrapper" id="totmap-${idx}-${gi}"></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Trailhead at Philmont main camp (western perimeter, by the "Welcome Back" sign). ~6 mi round trip, ~2,300 ft gain. Route shown is approximate — confirm details with Philmont.</div>`:''}
+      </div>`;
+  }).join('');
+  return `
+    <div class="drawer-header">
+      <div class="drawer-day-num split">${d.day}</div>
+      <div>
+        <div class="drawer-title">${d.title}</div>
+        <div class="drawer-subtitle">${d.date} &nbsp;&middot;&nbsp; Two groups, two plans</div>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <p class="description-text">${d.desc}</p>
+      <div class="split-grid">${blocks}</div>
+    </div>`;
+}
+
+function buildDrawerHTML(d,idx) {
+  const wpHtml = d.waypoints.map(wp=>`
+    <li><span class="wp-dot ${wp.type==='high'?'high':wp.type==='summit'?'summit':wp.type==='program'?'program':''}"></span>
+    <span>${wp.name}</span>
+    <span class="wp-elev">${wp.elev?wp.elev.toLocaleString()+' ft':''}</span></li>`).join('');
+  const tipsHtml = d.tips.map(t=>`<li><i class="ti ti-chevron-right tip-icon" aria-hidden="true"></i>${t}</li>`).join('');
+  const numCls = d.type==='summit'?'summit':d.type==='conservation'?'conservation':'';
+  return `
+    <div class="drawer-header">
+      <div class="drawer-day-num ${numCls}">${d.day}</div>
+      <div>
+        <div class="drawer-title">${d.title}</div>
+        <div class="drawer-subtitle">${d.date}${d.miles?' &nbsp;&middot;&nbsp; '+d.miles+' mi':''
+          }${d.gain?' &nbsp;&middot;&nbsp; +'+d.gain.toLocaleString()+' ft gain':''
+          }${d.loss?' &nbsp;&middot;&nbsp; -'+d.loss.toLocaleString()+' ft loss':''}</div>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <p class="description-text">${d.desc}</p>
+      ${(d.gain||d.loss||d.miles)?`
+      <div class="stats-row">
+        ${d.miles?`<div class="stat-chip"><i class="ti ti-route" style="color:var(--forest-light);font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Miles</div><div class="sc-value">${d.miles} mi</div></div></div>`:''}
+        ${d.gain?`<div class="stat-chip"><i class="ti ti-trending-up" style="color:#7db87d;font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Gain</div><div class="sc-value">+${d.gain.toLocaleString()} ft</div></div></div>`:''}
+        ${d.loss?`<div class="stat-chip"><i class="ti ti-trending-down" style="color:#e07a5f;font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Loss</div><div class="sc-value">-${d.loss.toLocaleString()} ft</div></div></div>`:''}
+        ${d.campElev?`<div class="stat-chip"><i class="ti ti-tent" style="color:var(--accent-gold);font-size:16px;" aria-hidden="true"></i><div><div class="sc-label">Camp elev.</div><div class="sc-value">${d.campElev.toLocaleString()} ft</div></div></div>`:''}
+      </div>`:''}
+      <div class="drawer-grid">
+        <div>
+          <div class="drawer-section-label">Key Waypoints &amp; Program Sites</div>
+          <ul class="waypoints-list">${wpHtml||'<li style="color:var(--text-muted);">—</li>'}</ul>
+        </div>
+        <div>
+          <div class="drawer-section-label">Tips &amp; Notes</div>
+          <ul class="tips-list">${tipsHtml}</ul>
+        </div>
+      </div>
+      ${d.elevProfile?`
+      <div class="drawer-section-label">Day ${d.day} Elevation Profile</div>
+      <div class="chart-wrapper">
+        <canvas id="chart-${idx}" role="img" aria-label="Elevation profile for Day ${d.day}: ${d.title}"></canvas>
+      </div>`:''}
+      <div class="drawer-section-label">Camp Tonight</div>
+      <div class="camp-card">
+        <div class="camp-card-name"><i class="ti ti-tent" aria-hidden="true"></i> ${d.camp}</div>
+        ${d.campElev?`<div class="camp-card-elev">${d.campElev.toLocaleString()} ft &nbsp;&middot;&nbsp; ${d.campType}</div>`:''}
+      </div>
+      ${dayRouteSegments[d.day]?`
+      <div class="drawer-section-label">Day ${d.day} Route Map</div>
+      <div class="mini-map-wrapper" id="mini-map-${idx}"></div>`:''}
+    </div>`;
+}
+
+function toggleDrawer(idx) {
+  const drawer = document.getElementById('drawer-'+idx);
+  const icon = document.getElementById('icon-'+idx);
+  const dayrow = document.getElementById('dayrow-'+idx);
+  const isOpen = drawer.classList.contains('open');
+  if(openDrawer!==null && openDrawer!==idx) {
+    document.getElementById('drawer-'+openDrawer).classList.remove('open');
+    const pi = document.getElementById('icon-'+openDrawer);
+    if(pi) pi.style.transform='';
+    const pr = document.getElementById('dayrow-'+openDrawer);
+    if(pr) pr.classList.remove('active-row');
+  }
+  if(isOpen) {
+    drawer.classList.remove('open');
+    if(icon) icon.style.transform='';
+    if(dayrow) dayrow.classList.remove('active-row');
+    openDrawer=null;
+  } else {
+    drawer.classList.add('open');
+    if(icon) icon.style.transform='rotate(90deg)';
+    if(dayrow) dayrow.classList.add('active-row');
+    openDrawer=idx;
+    setTimeout(()=>{
+      initElevChart(idx);
+      initMiniMap(idx);
+      initMultiDrawer(idx);
+      // Bring the opened day row to the top of the viewport so the drawer is visible
+      if(dayrow) dayrow.scrollIntoView({behavior:'smooth',block:'start'});
+    },130);
+  }
+}
+
+function initMultiDrawer(idx) {
+  const d = days[idx];
+  if(!d.multiDrawer) return;
+  d.multiDrawer.forEach((g,gi)=>{
+    if(g.elevProfile) initSplitChart(idx,gi,g.elevProfile);
+    if(g.showToTMap && g.route) initToTMap(idx,gi,g.route);
+  });
+}
+
+function initSplitChart(idx,gi,profile) {
+  const cid = 'chart-'+idx+'-'+gi;
+  if(Chart.getChart(cid)) return;
+  const canvas = document.getElementById(cid);
+  if(!canvas) return;
+  const color = '#c49a2a';
+  const labels = profile.map((_,i)=>i===0?'Camp':i===profile.length-1?'End':i===4?'Summit':'');
+  new Chart(canvas,{
+    type:'line',
+    data:{labels,datasets:[{
+      data:profile,borderColor:color,backgroundColor:color+'33',
+      fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:color,borderWidth:2
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw.toLocaleString()+' ft'}}},
+      scales:{
+        y:{ticks:{color:'#9c9b8e',callback:v=>v.toLocaleString()+' ft',font:{size:11}},grid:{color:'rgba(255,255,255,0.06)'}},
+        x:{ticks:{color:'#9c9b8e',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+function initToTMap(idx,gi,route) {
+  const id = 'totmap-'+idx+'-'+gi;
+  if(miniMapInits[id]) return;
+  miniMapInits[id]=true;
+  const mapEl = document.getElementById(id);
+  if(!mapEl) return;
+  const center = route[Math.floor(route.length/2)];
+  const map = L.map(mapEl,{zoomControl:false,dragging:false,scrollWheelZoom:false}).setView(center,13);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenTopoMap',maxZoom:16}).addTo(map);
+  L.polyline(route,{color:'#c49a2a',weight:4}).addTo(map);
+  const makePin=(coord,lbl,col)=>{
+    const ic=L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.5);">${lbl}</div>`,iconAnchor:[0,8]});
+    L.marker(coord,{icon:ic}).addTo(map);
+  };
+  makePin(route[0],'Main Camp TH','#5a7d45');
+  makePin(route[route.length-1],'Tooth of Time','#c49a2a');
+  setTimeout(() => map.invalidateSize(), 60);
+}
+
+function initElevChart(idx) {
+  const d = days[idx];
+  if(!d.elevProfile) return;
+  const cid = 'chart-'+idx;
+  if(Chart.getChart(cid)) return;
+  const canvas = document.getElementById(cid);
+  if(!canvas) return;
+  const color = dayColors[d.day]||'#5a7d45';
+  const labels = d.elevProfile.map((_,i)=>i===0?'Start':i===d.elevProfile.length-1?'End':'');
+  new Chart(canvas,{
+    type:'line',
+    data:{labels,datasets:[{
+      data:d.elevProfile,borderColor:color,
+      backgroundColor:color+'33',fill:true,tension:0.35,
+      pointRadius:4,pointBackgroundColor:color,borderWidth:2
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw.toLocaleString()+' ft'}}},
+      scales:{
+        y:{ticks:{color:'#9c9b8e',callback:v=>v.toLocaleString()+' ft',font:{size:11}},grid:{color:'rgba(255,255,255,0.06)'}},
+        x:{ticks:{color:'#9c9b8e',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+function initMiniMap(idx) {
+  const d = days[idx];
+  const seg = dayRouteSegments[d.day];
+  if(!seg||miniMapInits[idx]) return;
+  miniMapInits[idx]=true;
+  const mapEl = document.getElementById('mini-map-'+idx);
+  if(!mapEl) return;
+  const center = seg[Math.floor(seg.length/2)];
+  const map = L.map(mapEl,{zoomControl:false,dragging:false,scrollWheelZoom:false}).setView(center,11);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenTopoMap',maxZoom:15}).addTo(map);
+  const color = dayColors[d.day]||'#5a7d45';
+  L.polyline(seg,{color:color,weight:4}).addTo(map);
+  const makePin=(coord,lbl)=>{
+    const icon=L.divIcon({className:'',html:`<div style="background:${color};color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.5);">${lbl}</div>`,iconAnchor:[0,8]});
+    L.marker(coord,{icon}).addTo(map);
+  };
+  makePin(seg[0],'Start');
+  makePin(seg[seg.length-1],'End');
+  setTimeout(() => map.invalidateSize(), 60);
+}
+
+function initFullMap() {
+  if(fullMapInit) return;
+  fullMapInit=true;
+  const map = L.map('full-map',{zoomControl:true}).setView([36.545,-105.065],10);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenTopoMap contributors',maxZoom:15}).addTo(map);
+  const fullRoute=[];
+  Object.values(dayRouteSegments).forEach(seg=>seg.forEach(c=>fullRoute.push(c)));
+  L.polyline(fullRoute,{color:'#5a7d45',weight:3,opacity:0.85}).addTo(map);
+  philmontWaypoints.forEach(wp=>{
+    const color=wp.type==='summit'?'#c49a2a':wp.type==='trailhead'?'#5a7d45':wp.type==='program'?'#b05a32':'#4a7ba7';
+    const icon=L.divIcon({className:'',html:`<div style="width:12px;height:12px;border-radius:50%;background:${color};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.5);"></div>`,iconSize:[12,12],iconAnchor:[6,6]});
+    L.marker(wp.coords,{icon}).addTo(map).bindPopup(`<strong>${wp.name}</strong><br>${wp.elev.toLocaleString()} ft`);
+  });
+}
+
+function buildGearList() {
+  const container = document.getElementById('gear-list-container');
+  let totalItems=0;
+  gearData.forEach((cat,ci)=>{
+    totalItems+=cat.items.length;
+    const sec=document.createElement('div');
+    sec.className='gear-section';
+    sec.innerHTML=`<div class="gear-category"><i class="ti ${cat.icon}" aria-hidden="true"></i> ${cat.category}</div><div class="gear-grid" id="gear-cat-${ci}"></div>`;
+    container.appendChild(sec);
+    const grid=sec.querySelector('.gear-grid');
+    cat.items.forEach((item,ii)=>{
+      const key=`${ci}-${ii}`;
+      const el=document.createElement('div');
+      el.className='gear-item'; el.id='gi-'+key;
+      el.innerHTML=`<div class="gear-cb" id="gcb-${key}"><i class="ti ti-check" style="font-size:11px;color:#fff;display:none;" aria-hidden="true"></i></div><span class="gear-text">${item}</span>`;
+      el.addEventListener('click',()=>toggleGear(key));
+      grid.appendChild(el);
+    });
+  });
+  document.getElementById('gear-progress-label').textContent=`0 of ${totalItems} items packed`;
+}
+
+function toggleGear(key) {
+  gearChecked[key]=!gearChecked[key];
+  const el=document.getElementById('gi-'+key);
+  const cb=document.getElementById('gcb-'+key);
+  const icon=cb.querySelector('i');
+  if(gearChecked[key]){el.classList.add('checked');icon.style.display='block';}
+  else{el.classList.remove('checked');icon.style.display='none';}
+  updateGearProgress();
+}
+
+function updateGearProgress() {
+  const total=Object.values(gearData).reduce((a,c)=>a+c.items.length,0);
+  const checked=Object.values(gearChecked).filter(Boolean).length;
+  const pct=Math.round((checked/total)*100);
+  document.getElementById('gear-progress-bar').style.width=pct+'%';
+  document.getElementById('gear-progress-label').textContent=`${checked} of ${total} items packed (${pct}%)`;
+}
+
+buildItinerary();
+buildGearList();
+</script>
+</body>
+</html>
