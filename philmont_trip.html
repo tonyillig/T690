@@ -172,6 +172,46 @@
 </head>
 <body>
 
+<!-- COUNTDOWN BANNER -->
+<div id="countdown-banner" style="background:#0a1508;border-bottom:2px solid var(--accent-gold,#c49a2a);padding:10px 20px;text-align:center;">
+  <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7a9a5e;margin-bottom:5px;">&#127956; Departs Jungle Trek Parking Lot &nbsp;&middot;&nbsp; Rockwall, TX &nbsp;&middot;&nbsp; 7:00 AM CT &nbsp;&middot;&nbsp; Wed Jul 8, 2026</div>
+  <div id="countdown-display" style="display:flex;justify-content:center;align-items:baseline;gap:16px;flex-wrap:wrap;"></div>
+  <div id="countdown-done" style="display:none;font-size:18px;font-weight:700;color:#c49a2a;letter-spacing:1px;">&#127956; The adventure has begun! Safe travels, Troop 690!</div>
+</div>
+<script>
+(function(){
+  // 7:00 AM Central Daylight Time (CDT) = UTC-5 on July 8, 2026
+  const target = new Date('2026-07-08T12:00:00Z');
+  const display = document.getElementById('countdown-display');
+  const done = document.getElementById('countdown-done');
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function unit(val,lbl){
+    return '<div style="text-align:center;min-width:54px;">'
+      +'<div style="font-size:28px;font-weight:700;color:#c49a2a;line-height:1;font-family:inherit;">'+pad(val)+'</div>'
+      +'<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#7a7870;margin-top:3px;">'+lbl+'</div>'
+      +'</div>';
+  }
+  function sep(){
+    return '<div style="font-size:22px;font-weight:700;color:#3a5530;padding-bottom:14px;">:</div>';
+  }
+  function tick(){
+    const diff = target - new Date();
+    if(diff <= 0){
+      display.style.display='none';
+      done.style.display='block';
+      return;
+    }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    display.innerHTML = unit(d,'Days')+sep()+unit(h,'Hours')+sep()+unit(m,'Min')+sep()+unit(s,'Sec');
+  }
+  tick();
+  setInterval(tick,1000);
+})();
+</script>
+
 <div class="header">
   <a class="back-to-index" href="index.html"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Trips</a>
   <div class="header-top">
@@ -235,7 +275,7 @@
 <div class="content">
   <div class="section-title"><i class="ti ti-calendar-stats" aria-hidden="true"></i> Full Trip Timeline</div>
   <div class="timeline-strip">
-    <div class="timeline-cell"><div class="tl-date">Wed Jul 8 &mdash; Day 0</div><div class="tl-desc">Meet Jungle Trek lot 7am &bull; Drive to NM &bull; Camp near Philmont (TBD)</div></div>
+    <div class="timeline-cell"><div class="tl-date">Wed Jul 8 &mdash; Day 0</div><div class="tl-desc">Meet Jungle Trek lot 7am &bull; Drive to Springer, NM &bull; Santa Fe Trail RV Park (~25 min from Philmont)</div></div>
     <div class="timeline-cell"><div class="tl-date">Thu Jul 9 &mdash; Day 1</div><div class="tl-desc">Arrive HQ &bull; Check-in 8:30&ndash;11:30am &bull; Villa Tour 2:15pm &bull; Opening Campfire</div></div>
     <div class="timeline-cell"><div class="tl-date">Fri Jul 10&ndash;Fri Jul 17</div><div class="tl-desc">Trek Days 2&ndash;9 &bull; 43 miles &bull; Baldy Summit on Day 7</div></div>
     <div class="timeline-cell"><div class="tl-date">Fri Jul 17 night</div><div class="tl-desc">Group splits: ToT crew &rarr; PTC &bull; Early group &rarr; Camping HQ</div></div>
@@ -326,23 +366,28 @@
 const days = [
   {
     day:0, label:"Day 0", date:"Wed Jul 8", type:"drive", expandable:true,
-    title:"Departure Day — Rockwall, TX → New Mexico",
-    desc:"The adventure begins. The full group meets at the Jungle Trek parking lot in Rockwall, TX for a 7:00 AM departure. We caravan west toward New Mexico, covering most of the ~10-hour drive to Philmont today so Day 1 starts fresh and closer to the ranch. Rather than driving all the way in, we overnight at a campsite somewhere within striking distance of Philmont (location TBD — to be researched and confirmed). This partial drive also helps the crew begin acclimating to higher elevation before check-in. NOTE: all logistics below are DRAFT and need to be confirmed.",
+    title:"Departure Day — Rockwall, TX → Springer, NM",
+    desc:"The adventure begins. The full group meets at the Jungle Trek parking lot in Rockwall, TX for a 7:00 AM departure. We caravan northwest toward New Mexico, driving roughly 7.5–8 hours to Springer, NM — arriving mid-afternoon MT. We overnight at the Santa Fe Trail RV Park in Springer, just 25 minutes from Philmont's front gate. This puts us perfectly positioned for a relaxed morning drive to check-in on Day 1, and sleeping at ~5,800 ft starts the altitude acclimatization a day early.",
     miles:null, gain:null, loss:null,
-    camp:"Campsite near Philmont (TBD)", campElev:null, campType:"To be determined",
+    camp:"Santa Fe Trail RV Park — Springer, NM", campElev:5807, campType:"RV Park / Tent Sites",
     waypoints:[
       {name:"Meet: Jungle Trek parking lot, Rockwall TX",elev:null,type:"program"},
       {name:"Depart 7:00 AM sharp",elev:null,type:"program"},
-      {name:"Drive west toward NM (~most of the way)",elev:null,type:"normal"},
-      {name:"Overnight: campsite near Philmont (TBD)",elev:null,type:"normal"}
+      {name:"Drive northwest — Amarillo, TX roughly midpoint (~4 hrs)",elev:null,type:"normal"},
+      {name:"Cross into New Mexico on US-87 north",elev:null,type:"normal"},
+      {name:"Santa Fe Trail RV Park, Springer NM (~7.5–8 hrs total)",elev:5807,type:"normal"}
     ],
     tips:[
-      "DRAFT — confirm all details before the trip.",
-      "Meeting spot: Jungle Trek parking lot, Rockwall, TX.",
-      "Departure: 7:00 AM — arrive early to load and stage vehicles.",
-      "Day 0 overnight campsite is still to be determined — Tony will research a spot partway between Rockwall and Philmont.",
-      "Confirm driver assignments, vehicle list, and a gas/food stop plan.",
-      "Sleeping partway tonight begins altitude acclimatization."
+      "No reservations needed or accepted — this is a first-come, first-served park.",
+      "CASH ONLY. Pay at the drop box on arrival. Bring enough cash before leaving Texas.",
+      "Current rate: ~$30/site/night. Confirm when you call ahead.",
+      "Call ahead to confirm the park is open and check site availability for a group your size.",
+      "Phone (updated): 505-398-6820. Backup/older number: (575) 483-2359.",
+      "Address: NM-468, Springer, NM 87747 (on the edge of town, easy off I-25).",
+      "Basic amenities: pull-through sites (30/50 amp), one rustic shower, drop-box payment. No frills.",
+      "Restaurant and bar within walking distance of the park.",
+      "Amarillo is a good lunch and fuel stop — roughly the midpoint of the drive.",
+      "Confirm driver assignments and a caravan check-in plan before departure."
     ],
     elevProfile:null
   },
