@@ -45,6 +45,9 @@
     border-bottom: 1px solid var(--border);
     padding: 24px 24px 20px;
   }
+  .back-to-index { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 7px 13px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; color: var(--text-secondary); text-decoration: none; font-size: 13px; font-weight: 600; transition: color 0.15s, border-color 0.15s, background 0.15s; }
+  .back-to-index:hover { color: var(--accent-gold); border-color: var(--accent-gold); background: var(--bg-card-light); }
+  .back-to-index i { font-size: 15px; }
   .header-top {
     display: flex; align-items: center; gap: 14px; margin-bottom: 6px;
   }
@@ -130,6 +133,7 @@
   }
   .day-table tr.clickable { cursor: pointer; transition: background 0.1s; }
   .day-table tr.clickable:hover td { background: var(--bg-card-light); }
+  .day-table tr.active-row td { background: var(--bg-card-light); border-bottom-color: transparent; }
   .day-table tr.clickable:hover td:first-child { border-radius: 6px 0 0 6px; }
   .day-row-label {
     display: inline-flex; align-items: center; gap: 6px;
@@ -161,12 +165,13 @@
   .hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 5px; }
 
   /* DAY DETAIL DRAWER */
+  .drawer-row td { padding: 0 !important; border-bottom: none !important; background: transparent; }
   .day-drawer {
     display: none;
     background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 8px;
+    border: 1px solid var(--forest-light);
+    border-radius: 0 0 10px 10px;
+    margin: 0 0 8px;
     overflow: hidden;
   }
   .day-drawer.open { display: block; }
@@ -355,6 +360,7 @@
 <body>
 
 <div class="header">
+  <a class="back-to-index" href="index.html"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Trips</a>
   <div class="header-top">
     <div class="bsa-badge">⛰️</div>
     <div>
@@ -399,7 +405,6 @@
     <tbody id="itinerary-tbody"></tbody>
   </table>
   </div>
-  <div id="drawers-container"></div>
 </div>
 </div>
 
@@ -659,10 +664,10 @@ function switchTab(tab) {
 
 function buildItinerary() {
   const tbody = document.getElementById('itinerary-tbody');
-  const drawers = document.getElementById('drawers-container');
   days.forEach((d, idx) => {
     const isHike = ['hike','summit'].includes(d.type);
     const tr = document.createElement('tr');
+    tr.id = 'dayrow-' + idx;
     if (isHike) tr.classList.add('clickable');
     tr.innerHTML = `
       <td><div class="day-row-label">
@@ -681,12 +686,22 @@ function buildItinerary() {
     if (isHike) tr.addEventListener('click', () => toggleDrawer(idx));
     tbody.appendChild(tr);
 
-    // Build drawer
-    const drawer = document.createElement('div');
-    drawer.id = 'drawer-' + idx;
-    drawer.className = 'day-drawer';
-    drawer.innerHTML = buildDrawerHTML(d, idx);
-    drawers.appendChild(drawer);
+    // Inline drawer row directly beneath this day
+    if (isHike) {
+      const drawerRow = document.createElement('tr');
+      drawerRow.className = 'drawer-row';
+      drawerRow.id = 'drawerrow-' + idx;
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.style.padding = '0';
+      const drawer = document.createElement('div');
+      drawer.id = 'drawer-' + idx;
+      drawer.className = 'day-drawer';
+      drawer.innerHTML = buildDrawerHTML(d, idx);
+      cell.appendChild(drawer);
+      drawerRow.appendChild(cell);
+      tbody.appendChild(drawerRow);
+    }
   });
 }
 
@@ -750,27 +765,34 @@ function buildDrawerHTML(d, idx) {
 function toggleDrawer(idx) {
   const drawer = document.getElementById('drawer-' + idx);
   const icon = document.getElementById('icon-' + idx);
+  const dayrow = document.getElementById('dayrow-' + idx);
   const isOpen = drawer.classList.contains('open');
 
   if (openDrawer !== null && openDrawer !== idx) {
     const prev = document.getElementById('drawer-' + openDrawer);
     const prevIcon = document.getElementById('icon-' + openDrawer);
+    const prevRow = document.getElementById('dayrow-' + openDrawer);
     prev.classList.remove('open');
     if (prevIcon) prevIcon.style.transform = '';
+    if (prevRow) prevRow.classList.remove('active-row');
   }
 
   if (isOpen) {
     drawer.classList.remove('open');
     if (icon) icon.style.transform = '';
+    if (dayrow) dayrow.classList.remove('active-row');
     openDrawer = null;
   } else {
     drawer.classList.add('open');
     if (icon) icon.style.transform = 'rotate(90deg)';
+    if (dayrow) dayrow.classList.add('active-row');
     openDrawer = idx;
     setTimeout(() => {
       initElevChart(idx);
       initMiniMap(idx);
-    }, 100);
+      // Bring the opened day row to the top of the viewport so the drawer is visible
+      if (dayrow) dayrow.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 130);
   }
 }
 
@@ -915,6 +937,8 @@ function initMiniMap(idx) {
   };
   makePin(seg[0], 'Start');
   makePin(seg[seg.length-1], 'End');
+  // Container was hidden until the drawer opened; force Leaflet to re-measure
+  setTimeout(() => map.invalidateSize(), 60);
 }
 
 function buildGearList() {
