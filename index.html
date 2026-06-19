@@ -70,6 +70,9 @@
   }
   .nav-link:hover { color: #1f3c1a; }
   .nav-link.active { color: #1f3c1a; border-bottom-color: #c8a227; }
+  .nav-link.disabled { color: #bbb; cursor: default; pointer-events: none; }
+  .nav-link.disabled:hover { color: #bbb; }
+  .nav-link .soon-tag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: #eaeae4; color: #999; padding: 1px 5px; border-radius: 8px; margin-left: 4px; }
 
   /* MAIN */
   .main {
@@ -215,18 +218,18 @@
 <nav class="nav">
   <div class="nav-inner">
     <a class="nav-link active" href="#"><i class="ti ti-map-2" aria-hidden="true"></i> Trips</a>
-    <a class="nav-link" href="#"><i class="ti ti-calendar" aria-hidden="true"></i> Calendar</a>
-    <a class="nav-link" href="#"><i class="ti ti-users" aria-hidden="true"></i> Roster</a>
+    <a class="nav-link disabled" aria-disabled="true"><i class="ti ti-calendar" aria-hidden="true"></i> Calendar <span class="soon-tag">Soon</span></a>
+    <a class="nav-link disabled" aria-disabled="true"><i class="ti ti-users" aria-hidden="true"></i> Roster <span class="soon-tag">Soon</span></a>
   </div>
 </nav>
 
 <div class="main">
 
   <div class="stats-bar">
-    <div class="stat-item"><div class="s-val">1</div><div class="s-lbl">Published Trips</div></div>
-    <div class="stat-item"><div class="s-val">3</div><div class="s-lbl">In Planning</div></div>
-    <div class="stat-item"><div class="s-val">54 mi</div><div class="s-lbl">Whitney Route</div></div>
+    <div class="stat-item"><div class="s-val">2</div><div class="s-lbl">Published Trips</div></div>
+    <div class="stat-item"><div class="s-val">2</div><div class="s-lbl">In Planning</div></div>
     <div class="stat-item"><div class="s-val">14,505 ft</div><div class="s-lbl">Highest Summit</div></div>
+    <div class="stat-item"><div class="s-val">97 mi</div><div class="s-lbl">Total Trek Miles</div></div>
   </div>
 
   <div class="section-header">
@@ -236,7 +239,42 @@
 
   <div class="trip-grid">
 
-    <!-- WHITNEY — PUBLISHED -->
+    <!-- PHILMONT — PUBLISHED (July 2026) -->
+    <a class="trip-card" href="philmont_trip.html">
+      <div class="card-banner amber">
+        🏕️
+        <span class="status-badge published">Published</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Philmont Scout Ranch</div>
+        <div class="card-meta"><i class="ti ti-calendar" style="font-size:13px;" aria-hidden="true"></i> July 2026</div>
+        <div class="card-desc">Itinerary 9-4 "Rugged" through the Sangre de Cristo Mountains of New Mexico. North Country trek over Baldy Mountain, with a Tooth of Time finish.</div>
+        <div class="card-chips">
+          <span class="chip miles"><i class="ti ti-route" style="font-size:11px;" aria-hidden="true"></i> 43 mi</span>
+          <span class="chip elev"><i class="ti ti-trending-up" style="font-size:11px;" aria-hidden="true"></i> 12,441 ft summit</span>
+          <span class="chip days"><i class="ti ti-shoe" style="font-size:11px;" aria-hidden="true"></i> 8 days on trail</span>
+          <span class="chip days"><i class="ti ti-calendar" style="font-size:11px;" aria-hidden="true"></i> 12 trip days</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- NORTHERN TIER — PLANNING (Summer 2027) -->
+    <div class="trip-card placeholder">
+      <div class="card-banner blue">
+        🛶
+        <span class="status-badge planning">Planning</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Northern Tier</div>
+        <div class="card-meta"><i class="ti ti-calendar" style="font-size:13px;" aria-hidden="true"></i> Summer 2027</div>
+        <div class="card-desc">Multi-day canoe expedition through the Boundary Waters wilderness of northern Minnesota and Canada. Portaging, fishing, and remote lake camping.</div>
+        <div class="card-chips">
+          <span class="chip coming">Coming soon</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHITNEY — PUBLISHED (October 2027) -->
     <a class="trip-card" href="whitney_trip.html">
       <div class="card-banner green">
         ⛰️
@@ -249,42 +287,11 @@
         <div class="card-chips">
           <span class="chip miles"><i class="ti ti-route" style="font-size:11px;" aria-hidden="true"></i> ~54 mi</span>
           <span class="chip elev"><i class="ti ti-trending-up" style="font-size:11px;" aria-hidden="true"></i> 14,505 ft summit</span>
-          <span class="chip days"><i class="ti ti-tent" style="font-size:11px;" aria-hidden="true"></i> 9 days</span>
+          <span class="chip days"><i class="ti ti-shoe" style="font-size:11px;" aria-hidden="true"></i> 6 days on trail</span>
+          <span class="chip days"><i class="ti ti-calendar" style="font-size:11px;" aria-hidden="true"></i> 9 trip days</span>
         </div>
       </div>
     </a>
-
-    <!-- PHILMONT — PLANNING -->
-    <div class="trip-card placeholder">
-      <div class="card-banner amber">
-        🏕️
-        <span class="status-badge planning">Planning</span>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Philmont Scout Ranch</div>
-        <div class="card-meta"><i class="ti ti-calendar" style="font-size:13px;" aria-hidden="true"></i> Summer 2028</div>
-        <div class="card-desc">High-adventure trek through the Sangre de Cristo Mountains of New Mexico. 50–100 mile backcountry routes with staffed camps.</div>
-        <div class="card-chips">
-          <span class="chip coming">Coming soon</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOUNDARY WATERS — PLANNING -->
-    <div class="trip-card placeholder">
-      <div class="card-banner blue">
-        🛶
-        <span class="status-badge planning">Planning</span>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Boundary Waters Canoe Trip</div>
-        <div class="card-meta"><i class="ti ti-calendar" style="font-size:13px;" aria-hidden="true"></i> Summer 2027</div>
-        <div class="card-desc">Multi-day canoe expedition through the BWCA wilderness in northern Minnesota. Portaging, fishing, and remote lake camping.</div>
-        <div class="card-chips">
-          <span class="chip coming">Coming soon</span>
-        </div>
-      </div>
-    </div>
 
     <!-- PLACEHOLDER 4 — TBD -->
     <div class="trip-card placeholder">
