@@ -168,6 +168,76 @@
   .permit-card ul { font-size: 13px; color: var(--text-secondary); line-height: 1.8; padding-left: 18px; }
   .alert-box { background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.4); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; color: #e07a5f; line-height: 1.6; display: flex; gap: 10px; }
   .info-box { background: rgba(74,123,167,0.15); border: 1px solid rgba(74,123,167,0.4); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; color: var(--summit-light); line-height: 1.6; display: flex; gap: 10px; }
+
+  /* HEADER-TOP ROW */
+  .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+
+  /* =====================================================
+     MOBILE — iPhone / narrow screens (≤ 480px)
+     ===================================================== */
+  @media (max-width: 480px) {
+
+    /* Countdown banner */
+    #countdown-banner { padding: 8px 12px; }
+    #countdown-display { gap: 10px; }
+
+    /* Header */
+    .header { padding: 14px 14px 14px; }
+    .header h1 { font-size: 17px; letter-spacing: 0; }
+    .header-sub { font-size: 11px; line-height: 1.5; }
+    .bsa-badge { width: 36px; height: 36px; font-size: 18px; }
+    .header-stats { grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+    .stat-pill { padding: 8px 8px; }
+    .stat-pill .value { font-size: 15px; }
+    .stat-pill .label { font-size: 9px; letter-spacing: 0.4px; }
+
+    /* Nav tabs — icons only, tight padding */
+    .nav-tab { padding: 11px 11px; font-size: 12px; gap: 4px; }
+    .nav-tab .tab-label { display: none; }
+
+    /* Content */
+    .content { padding: 12px; }
+
+    /* Day table — hide Gain and Loss columns to fit on screen */
+    .day-table th:nth-child(4),
+    .day-table th:nth-child(5),
+    .day-table td:nth-child(4),
+    .day-table td:nth-child(5) { display: none; }
+    .day-table td { padding: 10px 8px; }
+    .day-table th { padding: 8px 8px; }
+    /* Camp column: hide elevation + type, just show name */
+    .camp-elev { display: none; }
+    .camp-type { display: none; }
+    .camp-name { font-size: 11px; }
+
+    /* Drawer */
+    .drawer-body { padding: 12px; }
+    .drawer-grid { grid-template-columns: 1fr; gap: 12px; }
+    .split-grid { grid-template-columns: 1fr; gap: 12px; }
+    .stats-row { gap: 7px; }
+    .stat-chip { padding: 7px 9px; }
+    .stat-chip .sc-value { font-size: 13px; }
+    .chart-wrapper { height: 130px; }
+    .mini-map-wrapper { height: 180px; }
+    .description-text { font-size: 13px; }
+
+    /* Full map */
+    #full-map { height: 340px; }
+
+    /* Crew */
+    .crew-grid { grid-template-columns: 1fr; }
+    .timeline-strip { grid-template-columns: 1fr; }
+    .tot-grid { grid-template-columns: 1fr 1fr; }
+    .crew-member { padding: 10px 14px; }
+
+    /* Gear */
+    .gear-grid { grid-template-columns: 1fr; }
+    .gear-item { padding: 9px 10px; }
+
+    /* Info */
+    .permit-card { padding: 14px; }
+
+  }
 </style>
 </head>
 <body>
@@ -232,11 +302,11 @@
 </div>
 
 <div class="nav-tabs">
-  <button class="nav-tab active" onclick="switchTab(event,'itinerary')"><i class="ti ti-calendar-event" aria-hidden="true"></i> Itinerary</button>
-  <button class="nav-tab" onclick="switchTab(event,'map')"><i class="ti ti-map-2" aria-hidden="true"></i> Full Map</button>
-  <button class="nav-tab" onclick="switchTab(event,'crew')"><i class="ti ti-users" aria-hidden="true"></i> Crew</button>
-  <button class="nav-tab" onclick="switchTab(event,'gear')"><i class="ti ti-backpack" aria-hidden="true"></i> Gear List</button>
-  <button class="nav-tab" onclick="switchTab(event,'info')"><i class="ti ti-info-circle" aria-hidden="true"></i> Info &amp; Prep</button>
+  <button class="nav-tab active" onclick="switchTab(event,'itinerary')"><i class="ti ti-calendar-event" aria-hidden="true"></i><span class="tab-label"> Itinerary</span></button>
+  <button class="nav-tab" onclick="switchTab(event,'map')"><i class="ti ti-map-2" aria-hidden="true"></i><span class="tab-label"> Map</span></button>
+  <button class="nav-tab" onclick="switchTab(event,'crew')"><i class="ti ti-users" aria-hidden="true"></i><span class="tab-label"> Crew</span></button>
+  <button class="nav-tab" onclick="switchTab(event,'gear')"><i class="ti ti-backpack" aria-hidden="true"></i><span class="tab-label"> Gear</span></button>
+  <button class="nav-tab" onclick="switchTab(event,'info')"><i class="ti ti-info-circle" aria-hidden="true"></i><span class="tab-label"> Info</span></button>
 </div>
 
 <!-- ITINERARY PANEL -->
